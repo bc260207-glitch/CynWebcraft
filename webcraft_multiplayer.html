@@ -2708,6 +2708,7 @@
     applyTimer: null,
     applyingRemote: false,
     rev: 0,
+    lastStateTs: 0,
     pendingCode: ''
   };
 
@@ -2715,6 +2716,12 @@
 
   function roomTopic(code) {
     return ROOM_TOPIC_PREFIX + code;
+  }
+
+  // 每个房间额外的 retained 快照主题： broker 保存最后一次页面状态，
+  // 新设备/迟到成员订阅即可立即获得房主页面，不受广播时机影响
+  function snapshotTopic(code) {
+    return ROOM_TOPIC_PREFIX + code + '/snapshot';
   }
 
   function colorFor(id) {
@@ -2815,10 +2822,12 @@
     return mqttLoadPromise;
   }
 
-  function publish(obj) {
+  function publish(obj, opts) {
     if (!collab.active || !collab.client || collab.status !== 'connected') return;
+    opts = opts || {};
     try {
-      collab.client.publish(roomTopic(collab.code), JSON.stringify(obj), { qos: 0 });
+      collab.client.publish(opts.topic || roomTopic(collab.code), JSON.stringify(obj),
+        { qos: 0, retain: !!opts.retain });
     } catch (e) {}
   }
 
@@ -2934,12 +2943,18 @@
           setTimeout(() => { if (collab.active && collab.synced) broadcastState(); }, 120 + Math.random() * 280);
         }
         break;
-      case 'state':
-        addPeer(data);
+      case 'state': {
+        // retained 快照不代表发送者在线，不加入在线成员
+        if (!data.snap) addPeer(data);
+        // 仅对 retained 快照做陈旧判断：若本地已收到更新的实时状态，忽略旧快照；
+        // 实时消息不做时钟比较，避免手机/电脑系统时间差异误杀
+        if (data.snap && data.ts && collab.lastStateTs && data.ts < collab.lastStateTs - 5000) break;
+        if (data.ts) collab.lastStateTs = Math.max(collab.lastStateTs, data.ts);
         collab.synced = true;
         clearTimeout(collab.joinTimer);
         applyRemoteState(data);
         break;
+      }
       case 'cursor':
         addPeer(data);
         if (data.id) {
@@ -2960,7 +2975,7 @@
   function broadcastState() {
     if (!collab.active || !collab.synced) return;
     collab.rev++;
-    publish({
+    const payload = {
       t: 'state',
       from: collab.myId,
       name: collab.name,
@@ -2970,7 +2985,10 @@
       // 仅同步页面数据，activeId（当前浏览栏目）属于各人本地视图，不同步
       book: { layout: state.book.layout },
       tree: state.tree
-    });
+    };
+    publish(payload);
+    // 同时写入 retained 快照：新设备首次打开房间链接即可拿到房主当前页面
+    publish(Object.assign({}, payload, { snap: 1 }), { topic: snapshotTopic(collab.code), retain: true });
   }
 
   function scheduleBroadcast() {
@@ -3090,22 +3108,33 @@
     client.on('connect', () => {
       if (collab.client !== client) return;
       collab.status = 'connected';
-      client.subscribe(topic, { qos: 0 }, () => {
+      // 同时订阅实时主题与 retained 快照主题
+      client.subscribe([topic, snapshotTopic(code)], { qos: 0 }, () => {
         if (collab.client !== client) return;
         publish({ t: 'hello', from: collab.myId, name: collab.name, color: collab.color });
         publish({ t: 'request', from: collab.myId });
         startHeartbeat();
         if (isHost) {
+          // 房主以当前正在编辑的页面为准，立即广播并写入 retained 快照
           collab.synced = true;
           broadcastState();
         } else {
+          // 加入者不广播本地默认示例，等待房主/快照的 state；多次重试 request 防止丢包
           clearTimeout(collab.joinTimer);
-          collab.joinTimer = setTimeout(() => {
-            if (collab.active && collab.client === client && !collab.synced) {
+          let tries = 0;
+          const askState = () => {
+            if (!collab.active || collab.client !== client || collab.synced) return;
+            tries++;
+            publish({ t: 'request', from: collab.myId });
+            if (tries < 4) {
+              collab.joinTimer = setTimeout(askState, tries * 700);
+            } else if (Object.keys(collab.peers).length === 0) {
+              // 房间确实无人且无快照：以本地页面初始化房间
               collab.synced = true;
               broadcastState();
             }
-          }, 1600);
+          };
+          collab.joinTimer = setTimeout(askState, 500);
         }
         updateCollabUI();
       });
@@ -3151,6 +3180,7 @@
     collab.peers = {};
     collab.cursors = {};
     collab.rev = 0;
+    collab.lastStateTs = 0;
     collab.pendingCode = '';
     collab.status = 'connecting';
     connectRoom(code, isHost);
@@ -3220,6 +3250,7 @@
     collab.status = 'idle';
     collab.synced = false;
     collab.rev = 0;
+    collab.lastStateTs = 0;
     collab.pendingCode = '';
     setTimeout(() => { if (client) { try { client.end(true); } catch (e) {} } }, 60);
     // 回到单人模式链接，避免刷新/分享时重新进入房间
