@@ -20,11 +20,11 @@
         "buttonText": "搜索"
       },
       "style": {
-        "margin": "0 0 22px",
+        "margin": "10px 0px",
         "display": "flex",
         "alignItems": "center",
         "gap": "8px",
-        "padding": "10px 12px",
+        "padding": "10px 0px 10px 10px",
         "backgroundColor": "#ffffff",
         "borderRadius": "14px",
         "border": "1px solid #dbe7d2",
@@ -38,7 +38,7 @@
       "props": {
         "title": "01 叶菜",
         "pinned": false,
-        "layout": "sidebar"
+        "layout": "top"
       },
       "style": {
         "margin": "0",
@@ -1676,7 +1676,7 @@
       "props": {
         "title": "02 茄果",
         "pinned": false,
-        "layout": "sidebar"
+        "layout": "top"
       },
       "style": {
         "margin": "0",
@@ -3376,7 +3376,7 @@
       "props": {
         "title": "03 根茎",
         "pinned": false,
-        "layout": "sidebar"
+        "layout": "top"
       },
       "style": {
         "margin": "0",
