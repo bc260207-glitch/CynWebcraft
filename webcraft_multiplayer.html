@@ -6,23 +6,23 @@
 <title>WebCraft // 可视化网页编辑器</title>
 <style>
   :root {
-    --bg: #07080a;
-    --panel: #111317;
-    --panel-2: #181b20;
-    --panel-3: #21252c;
-    --border: #282c34;
-    --border-soft: #1d2026;
-    --border-strong: #3a404b;
-    --text: #e8eaee;
-    --muted: #8a909c;
-    --dim: #565c68;
-    --accent: #ffe600;
-    --accent-rgb: 255, 230, 0;
-    --accent-ink: #090909;
-    --accent-hover: #fff27a;
-    --accent-2: #00d8e6;
-    --accent-soft: rgba(255, 230, 0, .1);
-    --accent-line: rgba(255, 230, 0, .35);
+    --bg: #000000;
+    --panel: #0a0a0a;
+    --panel-2: #121212;
+    --panel-3: #1a1a1a;
+    --border: #2b2b2b;
+    --border-soft: #1c1c1c;
+    --border-strong: #4a4a4a;
+    --text: #ffffff;
+    --muted: #9a9a9a;
+    --dim: #6a6a6a;
+    --accent: #ffffff;
+    --accent-rgb: 255, 255, 255;
+    --accent-ink: #000000;
+    --accent-hover: #e6e6e6;
+    --accent-2: #bdbdbd;
+    --accent-soft: rgba(255, 255, 255, .1);
+    --accent-line: rgba(255, 255, 255, .35);
     --danger: #ff4d3d;
     --danger-rgb: 255, 77, 61;
     --danger-text: #ff8a80;
@@ -44,9 +44,9 @@
     --code-bg: #060708;
     --code-border: #20242b;
     --code-text: #aeb5c2;
-    --code-tag: #ffe600;
-    --code-attr: #7c8492;
-    --code-str: #4fd6c8;
+    --code-tag: #ffffff;
+    --code-attr: #858585;
+    --code-str: #cfcfcf;
     --canvas-bg: #07080a;
     --page-border: #414854;
     --stripe: #2a2e36;
@@ -57,8 +57,8 @@
     --mask: rgba(4, 5, 7, .82);
     --float-bg: rgba(10, 11, 13, .94);
     --toast-bg: #0c0e11;
-    --grid-line: rgba(255, 255, 255, .032);
-    --glow: rgba(255, 230, 0, .055);
+    --grid-line: rgba(255, 255, 255, .045);
+    --glow: rgba(255, 255, 255, .05);
     --shadow-page: 0 26px 70px rgba(0, 0, 0, .7);
     --shadow-modal: 0 40px 110px rgba(0, 0, 0, .85);
     --shadow-float: 0 14px 40px rgba(0, 0, 0, .6);
@@ -69,59 +69,59 @@
 
   /* 日间主题首屏默认值（运行时由 JS 根据设置覆盖） */
   html[data-theme="light"] {
-    --bg: #e8eaee;
-    --panel: #f7f8fa;
-    --panel-2: #eef0f4;
-    --panel-3: #e2e5eb;
-    --border: #c6cbd5;
-    --border-soft: #dde1e8;
-    --border-strong: #9aa2b0;
-    --text: #15171b;
-    --muted: #5a6170;
-    --dim: #8a919d;
-    --accent: #f2c200;
-    --accent-rgb: 242, 194, 0;
-    --accent-ink: #090909;
-    --accent-hover: #ffd83d;
-    --accent-2: #0097a7;
-    --accent-soft: rgba(242, 194, 0, .15);
-    --accent-line: rgba(160, 120, 0, .45);
+    --bg: #ffffff;
+    --panel: #fafafa;
+    --panel-2: #f2f2f2;
+    --panel-3: #eaeaea;
+    --border: #c8c8c8;
+    --border-soft: #e0e0e0;
+    --border-strong: #888888;
+    --text: #000000;
+    --muted: #616161;
+    --dim: #909090;
+    --accent: #000000;
+    --accent-rgb: 0, 0, 0;
+    --accent-ink: #ffffff;
+    --accent-hover: #262626;
+    --accent-2: #6b6b6b;
+    --accent-soft: rgba(0, 0, 0, .1);
+    --accent-line: rgba(0, 0, 0, .4);
     --danger: #d92d20;
     --danger-rgb: 217, 45, 32;
     --danger-text: #b42318;
     --danger-text-strong: #7a1a12;
-    --topbar-bg: #f2f3f6;
-    --tabs-bg: #eceef2;
+    --topbar-bg: #f5f5f5;
+    --tabs-bg: #efefef;
     --item-bg: #ffffff;
-    --item-border: #d5d9e1;
-    --item-hover-bg: #f2f4f7;
-    --item-text: #2a2f38;
-    --layer-hover: #eceef2;
-    --layer-text: #3a404b;
+    --item-border: #d6d6d6;
+    --item-hover-bg: #f2f2f2;
+    --item-text: #2b2b2b;
+    --layer-hover: #efefef;
+    --layer-text: #3d3d3d;
     --input-bg: #ffffff;
-    --input-border: #cdd2db;
+    --input-border: #d0d0d0;
     --input-focus-bg: #ffffff;
-    --modal-bg: #f7f8fa;
-    --modal-head-bg: #eceef2;
-    --modal-border: #d5d9e1;
-    --code-bg: #14161a;
-    --code-border: #2a2f38;
-    --code-text: #c3c9d4;
-    --code-tag: #f2c200;
-    --code-attr: #8a919d;
-    --code-str: #5eead4;
-    --canvas-bg: #e8eaee;
-    --page-border: #b9bfca;
-    --stripe: #c9ced7;
-    --stripe-dark: #e2e5eb;
-    --placeholder: #9aa1ad;
-    --deco: #b3b9c4;
+    --modal-bg: #fafafa;
+    --modal-head-bg: #efefef;
+    --modal-border: #d6d6d6;
+    --code-bg: #161616;
+    --code-border: #2d2d2d;
+    --code-text: #c6c6c6;
+    --code-tag: #000000;
+    --code-attr: #8a8a8a;
+    --code-str: #d0d0d0;
+    --canvas-bg: #ffffff;
+    --page-border: #bdbdbd;
+    --stripe: #c8c8c8;
+    --stripe-dark: #e5e5e5;
+    --placeholder: #9c9c9c;
+    --deco: #b4b4b4;
     --option-bg: #ffffff;
     --mask: rgba(20, 22, 26, .42);
     --float-bg: rgba(255, 255, 255, .95);
-    --toast-bg: #f2f3f6;
+    --toast-bg: #f2f2f2;
     --grid-line: rgba(0, 0, 0, .05);
-    --glow: rgba(242, 194, 0, .08);
+    --glow: rgba(0, 0, 0, .06);
     --shadow-page: 0 26px 70px rgba(20, 24, 32, .2);
     --shadow-modal: 0 40px 110px rgba(20, 24, 32, .35);
     --shadow-float: 0 14px 40px rgba(20, 24, 32, .18);
@@ -240,12 +240,11 @@
 
   .brand { display: flex; align-items: center; gap: 10px; width: 252px; flex-shrink: 0; }
   .brand-mark {
-    width: 34px; height: 34px;
+    width: 46px; height: 30px;
     flex-shrink: 0;
     background: var(--accent);
-    color: var(--accent-ink);
-    display: flex; align-items: center; justify-content: center;
-    clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+    -webkit-mask: url('data:image/png;base64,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') no-repeat center / contain;
+    mask: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAABoCAYAAABYMdpmAAAXSklEQVR42u1dedhU1Xk/9858HxAWWRQ14IIVIaipEmMat6olxpAmVlASTVC0LoUQlLjQaBRRGn2aNsTEukZSJbXWKMbkSXGpSIgbVhu1oShxQSW4Q1D2b+799Q/fE3++nHNn5s52Z5nn+R4GmO/eue/5nff83j0wnVfLvQCExhjYvwdBAPvvQRDErfzsQWf5WxLQQRAEAJAzxuxtjOlvjFkTBMGajnQ6r6YDM4AQQC8AVwF4E8AGAP8H4PSOhDqvZqQbBsC38OFrm/y5HsBhFvgdaXVezaCZAwBHA1gLIBIwFwBsFVBfxMBvtVe+WRfPGBOSHQBjDFrd4CnysobgAGPMZcaYQcaYAq2x1cjrqnECiLzRUSWVA7mowNvxOCWqcZFo4gJRDvv+eQB7yufy5cjJJVcAefkzlxWZB80EZLHcBxpjxhhj9jfGfNwYExtjXjTGPBEEwUr5fB9jzJZ20SDWHQfg08aYxcaYvqKtrda2P18JguAuAN2ivUvSssprsodo/5eDIFjL/99RuaVzw0DeTwCwVPihfr0D4EYAo9pJU1v5ABgK4AmRReTQzteRXMIUmn9fAHcCeB3AZgC/BXBCB6EpNLMs2CwRpH3FslgFeW9fKwH8JR2rYRuAuQvADQ4w2/f/C2BnVg5lgnkogIcdSuQPAPZuZSOzFlZ7HsBspXFih3Bjck+tAXCEXKdXG/DmiQB6BMAx/UTi3fiS5brlXl9+bhS59tC1e+Tfzk5z7bYEs7yfQwsVKRBHDo1kj9iXARycNaOlBqfXHgCeI8Dx6QUAPyTFEKagedNIzrFDsVzW0dClg3mq0gqsjV3AjtViPgfgQLlWbwBdLSSjnPx5c4JX40kAO5YbSLHaFsBYAG8rmceKznQAXSKYzyYKEXnA/GsxTuA4bnsI1GNaiX6QjL5Omzki+URib4wvF2zEywcBWOLYLLH6t9kdQBcH84XC/XyaeTOAmaKlBgG4yaGpIwL10wBGtALXIypwIIBXEwzBOSKfXik3y48c104CdIdDe465yRSmdS3UVgDnqMXtB+DHDsOF6cejAPZoZm1ChnI/ALc5jGQroyUAdkihndnI3ObgzXDQmss7GtovyJMAvO8Bs6URM8n6Dila1QvA1R5PiNXUSwHs0qwLQHI6lbwaWkbvABhbDm+WjdIt70dIRNGlnV2AvqIDaD9n3ujhzFbTziKtnBPLPUdGUt5jJDGnXgRgx2YLvNBzjwLwouMZrcwuJNnmy0gX+JgYzneXAOYOoIvQjIkA3lOCjNXPJRJAcOUUWEOmG0B/AD93aGoG9Z0A+jfTQhDVWJgA5nvlM2E57kr6/HTHteGhHR1Ae4R4DIC3PJrZHqOXCZgTF4iOzcGehWf68TMAfZthMay7UXzCBYfxCwCvAdg3hYuOQ9tvOvz9cUdDly7Ev5aFcFEEK9S5RC26imiwHF17MID7FIj1YiwA0C/LC0KnzwEAVquTJ6Zg0inluibp2jsBuD/BRfoUgGc9Xo72A7TiytaIO1QtEBxRrnnEkcMyNoqlMsMpYafgAfU1NorGuSMZ82r0BnCHw99un+E2oVs5K98yFculHl9+LOVb44lbFzoa+kMN2iWLtJ/UuCWB+Ub6fK6CU2B/AP9dBNRX0UYLMniSzUzgzSvIHVkO1bCb9zCiGrEjL2a2rMF9HUC7F+cAyf5Kcq/dShqnuwLtZjn1SADPJHhQAOC7ognzWQgSEOAOkaw2DTjLo7+aNrABYIADqPz+fpFJHwCPKPm1NeVgMC9XAomUZl4ogrZpkUGlOQ/k7npe3TtWxufFXM1RKtWpIW8eAGBxAuDmp8lvJm/RXAcntz9vAjiAgP/rtge0LEofeb+bROtcR2eBfMRDqh1KJVCPA7AqwQjdDGAGBWpy9V4oZW/M8mQUWqrxZymohqVWfyV+/1hx50ilhVoO3wG0Ms7u99AMK5gHAQytRbqn0tRHJRijljue1UjtLH9+ljLddOLRFlstkjLxaAcAv0ng5f+hPEZdAB5qa0DLsZ0XzbyoCJiXAhhW69IpWqCjqYwrcnD4LQCmsEarM9UYKBtcy8zK64Y0sqJNfUlCHshqyk4M6T6L294olEy4Oxy+YM6EewzAXvUSCnlOJlF0suDwf68FcLz8Tl/5nd413GycVP8PCWBekSbJiq59NIA/OoxMe/1vujYLAbq9NLQKQd/kCUEXqNZtn3qmH8qpYb0fUxSP1EfvuwC+QBuhqw5U4xhJ0NI5zgU5OY6vAMxDACxLyGS8k9MLOoD+0JgaIgELUKhWa5rfA9jPhqzrJRBOZKKqGDhAXaD6xC/UspSLAiiDpcrEdaIBwPXlejXU9eclgPkVMjJz2thsSw4tC94fwJVFwPwqgMMbLQhauItIC8aOxX4VwJG14tT0PeYkuOiWU5OYNLkan5eoX+x4xgLZDKFDs4dtBWiVvjnHUT3CAnitluBIwaftgl+RUHhrNdhB1dbUylDdoGTGldsT0kQDyZ/9VIIRfLv1aiit3H6AVn7TC0jLuXIO3gYwrt40o8h3z5PBd02RDL3fAfhktRaQADOCkn9cVGOeyKtXSiPzKo+LLhIF4+yt0XaAVhUjZ4kPN1bHmn3wjQAmZfHhSZP1l+ibjp7pSuqqNFch4+v7CT7hZQAGV5CrcbzIPnJ4c2IOoCRcI2wLo5DAfIrqCaEX5X0AJ2c8TdOGhPsD+ClpSxdtepSKbsMKefOxBDgX1Tg6TW2gbJQ9KNWgxwHGBdbr49osbQVoWpDjPKVTETXZ/lrWH1olMw0EcI9qFq7px39RmD5MSTWGkVfDJburU17f1lteTYXFuiDg98VC520DaJWgv9YTdbLCO6eZmifSsw1R0TpXfeJCCrqEZfrCc6r9ggbz09JTLm0/unHkY48Vb3Z6NYoAujU5NNGMoxSYXTnNl5K2CJpwww5XzVZcYft/F5oSllm/Z9s1FByV2+vJrdmVQvPvJBvCt1kWWKO8SElbawOaaMZBVDoVeUqnriynUXmGn3W0J0uQ/35LKQUCBJDR4gaEJ4J6YbnRUzUs6JqEcqqVpWbptTSgSbN8SoTCTV30gvxLo9Iva/TMn6SihB5HewVIp6GcI2QccG610I3bE7TnUmkpkJZqnKg4MyuabeUY5y0LaNJWY1TpVOzRVgNbZdISAeVAMaRc3ZkiKuUKXQEjuo71COn8lliShg6vIBo4nDaea21+Iv72UulR6xmFJKzdPbV5rKXuAjCg1UKhtKEPUQUCsYNqzXZpaWoV8EKCdr60Aq9GUCRX46Vys/RaDtC0kLtSxYJuCWDdWr9I68ZqMmN4nGThJdUnnqyAZiOR/5kAuMXiMUmb4zzRQTU4n+brFWTpJVGO5uhtR4LaiRai4OnN8FAz94xLcVodW6RA4G4OrZvtG4drr8Zb1I8uTLHJ9qb2YJHj5Lw+TcGxB9AFde3sA5oeZAehEayJNZgfA7Bno0qWGhxQek8tso3G3as+O0rSUH3c9tyUXo2cRDcXOIz0iLL0htlGPFUAdMM1NBnYxU8zBeZbPA1I7EP9D1WbdBvTdlXskwFscgB1Bgm+H5WguajGL8WrEaY0BE92ND2PqD5yUtrMxiwC2hOiD4tln/VTvszIM8Rx33Ztdq1a266U1M810t+jv82MU2mp2ie8Ok32Ht17b9WaIXZQjXwF+SYM6CWNBjR9nzyAgwEcQX2wA98RlqN+DZHniFwF4FPt3qRPVbUfTglL9kg8Qri2r0nMN4zKyy4zgPJvCe3BlqcJnWcV0PRddpGq9E3yXR4H8JntQE2A/nvP1CnucnlYuWHZFq6fzKkqDxtcGSL2hY9qzBeq0aecMcW0sGc6RrnZjbKBysbyVQBRQwFNm7hLUg3goL5D+cO2Evpccv24FuEdcvx3Zmq4M9xsNPDqBDCvAjCyXMAR1djN02X/TwUBVcrX5ubyDWs0Q9/jG9QxIFJVUYfoY/MrVHO2zZMGemwHzCUB7oSE8HOBDLVcior1UCJ+PjA/KxQoqDRSmwVAq/SDNxyj5WLpeHUga+h9yK3kcv2sp/L5rg50E6teRlCuS+SQ5XXyuV4pvRqTHfWadrNsBHBMDUrEcpJjUldAk5NCN5XUruNfCnUL7C9+L6EEaDOAk7JQ1Nok2vnmBFk+DWCnCsqpxuCDCbk6SaqqVCMLgLbRVXk/w9MQKJao7SF/+g5SnfGMEgzPAzytM0Oj5IjdqRRq1im1G1KWUwWk0X9FQa4eBbBHqGtr0AKADil/Zq3y4PD9z//I/aXF7fue3NyZrT4AvkrGYDeAv5AWtFVPPCKDyNo32xSlWQfgqGpnODaKQ9Mm3tlxX37/i+0KFaTyZKvD6b9Ojrhcxwgs6k4a4shG41Kth9JoTwLzSGl24+vu9N1aHftkjC6tl9uOnvuqhJmVrwAYvZ1dJwGB9xwaOiZ1nmuF3OZa+KAT+l5Y43qVtcBTNonpTQW7Ll6+RJpiBtVeo0YAWk1HW+/p9AQqvM7rgMrH8cGA99gxI3ATgNM7HLpoofDGElps5VOC6XxH2m5MtYdH1tLLUE9A0/12pWp41yb+qW2849zEAG7wCM0aIFM7Xg4nmEdRwj8Ho3ooGhikGRtB5W7vOI7dguLluTrkTvymloAmOeXUiGuNx5ek30hIn98uj2MsDb90gXorddjJtzP9ILANBfCAp8O+ddENT8GbA/K/3p1gEC0RD1VQy57VdQQ0z3vfqjo9RRQhnJCoXFVuwGbH0ckuvL/tJCShn6QK/MDjD9Zeh7RejekJYzPWAvh0HUPONQW0yh5c6ci/t/e6tqhSVfkHF6r+dForsKZuO0ORjMCviZwiz2y/C8qVkc2poaGk76pNwuvw7XqkINQR0LYd2XUJozKWA9i1pHupMvuZjpFrseLU57Qb/SAt8ueeSVoFak3blSZhX4ycgY5keqYyD4gLsObNe+oBaEU1tnhC+puIaoRp2q+eR5pa38A+zFT9e20A5l0APJxgfT8HYPc0AQ66x7cTCnBf5x7VdU6orzqg6fojHTWRzuzBsuSqmqJMc5Bz1to9AKY3U9+6KljftxBv7nEEoo6skDcfRAN9XNr5vDrPo6kZoAln3TRYykU1npbAVbqaVaWppypNrTvzxyTkrlaMKCpZxJ76Sq4+CVOGzgc6kuj5/UIxSOt2ItYY0NYeOc3RttjKdgOAL1Yc0ldd+c9zFGHGaqTxua2oqWlMw+c8USvuSBSmBLNrTLH2ML2ZJtqYVUDTdffCB3PMfX72K6vmyVGgnqkSYjS34zB52CItwOyRuL+MokhKqB+akjfnaKDP+oRKoWmNCGzVENCh5C/flWCPPCqdB6p3IilQTxcrNPYcD7FyV4UtwJt7S0aXzx/8LtVX5lLeo78jrMz+7Ts/krzeGEB3kTGso6Fzy2wvZjfxOSJTV1/xdbUM6bPRMtWRh6vLi5peU5PQL08YdF8AMNmk7ElC90jyarxW6eiLKgG6uxqAVo0v33IoRCvni2tq/KrMsukSNfQtQoE0ddO59Og5JzmCJwzuH9jE+woUxJGijXyBrDMbGZlVgH6kEkCrwUwPJvjxF4mBnK/pcyv6cZbQDzgy9KwGazr6Qc/3GdIgLqEvAdA/rb9ZZDJc+bS1u+oOaXOQz4CHp5uavpeV4M+tEBwnkqYaa4nCBfVe9DMVqGPVvSfiTvRZ19T0XDvTOAdXwfBLAD5RQTAh56jjjB1DPndvdFFyNQCtZHuox/h1l1PV0/onYr9RgTmiuroIwKys0w86Dtny7nGcPn8EMD4tv8NHp8a+T7JiJbCF2vF2NXh0dFU0tPwMo8Y7ruGiiyT0X3/bS9GPaRJr175pXqhZWTYUKSnoMo/WLFQaqaOF3VENqNfa+V85tyYjQaWuCgBtT6S5CZXbf8hEn0R64DNocQoOjR0DuJhaZwUZpBonibGrI6FWm9zsmoed4j7/mEA1XkozoL5OfuiyAU3P/Dkp8/MFpqZkIi1ZaepvKvqhd2FEFRZBRhbMfvf9pQhVaxAeh7xjWqARME5MmBpboHK3XMbC/mUDWjVXfCYhMHVbpk5vx7zvrY4m4KyNLs4CqAnMgwA8kRCxeoO66+cq7Jq5PCHMe6tNx83KCaYA/UiZgLbjOK5NAPPL5c59aYRhNZWO7oIjiQcAvtPIXam44S0JRagFABMrSY+khf1hghtwBbfizWBiVq4cQJOC+3JCjnOc6ZHZin78HQVfCp7cj0saoalVa9a5RQZqzqmEApA8jqd+xrqZz1YAx2VxYdMAmjbwMNmovhNpPq1DNouvFajPVPRDN/tmUIf16gBPVvcZdJLEjgaAC0XY3RWCodjCXptVLaUAXZRDq7kv8x0zHbmcaudmmZ7FfupplNBUcGhp5tT1KCmym+2zRYb4/JZmx+RS2hV9ZHHnJ3TNXAFgtyYH9OUcAZX3pztct1aRbQbwpWYb1qn91FsTEpqiehiKtDh7Ssd339yTN3jcRpqNRhxyAi1sQT3zRgAnZrnfiTIKHysC6Dz1SnwtYVTGtc06GzxQO3ZDkWGV36kV/aDjcLCnrZb9HlvJUMlVWBs4goppueO8ve/3026YBhnPjxcDtJxK9yS4P5fJ3MvmrENV9GOKaCVXNXOhVqBWG2uex9MQVaOTpqqeX5DgrnqCSvKDJig/SwL0bPr8jIR2wusBHNH0fV0U/ThD0Q+XS6+qnJrAfKonHXQbZbd188yZCgBwmqfLvu0XOK4ZFrYIoCPlCRorVem+TXxFSzUpUqmnPk2teykHVerI80XJO/Z5Gp6k0c5dKX3O9l77KQ6pF/Z7fGq0AKAvF7pxT5G2ZYNarjuA0tQbPfnUER9laXM/VMPD1Ype8H3WVNpWi6hGTpKLfBtnGYB+WacaJRqF9s8LxEXrs494ZETr9RlXFGBLEUPx8jSGEy0EzwrULiR7/J9QqbDVVNkeh5aKJDnn0GYBcwmAtmv0K9WBVWcont/S/RAVpz6bZmX76Mc/6aqHEhehj+RH6DRN1s7nV9rSjJ5lNCU4RdWOOmYQ0PA09eRnflCqboJWbkbk4tSbFPB0H5B/luTvrmKVEWLY5Sm3WRuBNmfjJho4WgnVCGXRfpaQ4PSwcMjezbSoRQIrrhOV/77uI9OpTHs1QJwiFRyuPGorwB9JgaXTAyFC76XKw3wFrvcCGFDp8U/0aZonYd9yyINNEw5fKhHQ+mX/f3rbtV5mf7OAen1CRBEAfmxzKxzpil1U3rQ2weJ+jsLa1fCgjJboYuzpMXEBHdtdLQ5o+39309Tb9muOT+A4hUbMRQ6NDQDXS0edvO2nB+Bj8vufkKoPH5jfJsMsrEKqbF9yV21zVKDcZ+eANKOmUhz68SKAjqiXyD5tP5eHQD1BaWpXI5JbhY/2ohyCncUtlhTW/mqVxyd8y1PtHovWHtPMC6v80MsSAM0KZ3JnyJS7ycvaIrnKt8vwmN7S9O9ez+etoC+pMpgPF43Pm40N2aYftFQGoCMVbQ07YwC3B/Vxnugea4PnJW95VRHw/0QE3V2hEcizA3+u7hGpYeq9mn1hFaAf8wCaC3z36mjnZC14nPTCcDn0Xe4jF5gfkNYBQTVGj1FBsI+nrwIwshUWtkiRLFSO88QOmEsD9d+I68tHJwoOcHOOxl7VmqNHQyFXODZZQQ3aDFuo2bsP0FbON7b6JIdqp32OJ1D3FLG0beDkRWoSHlZxg411TI4tqCYxLdMjm9ZiMVXxc7+S3+GDacRBB8zlAenLFFqGp5zLvp5KOyewRA39vGPWygsARrXasUtKZYZDgawH8PkO1ahsFPE80b6afmyRoMkcAINrIWQC9SQ6MSCtrMa34sLSidNX8mpel1jBMwAmZc2T00x5BWEQBLG8H26MGWuMGWWM6WOMWW+MWW2MeTIIglf056u9wEEQQJL0DzfGbDLGLAqC4Fn6v5rcu8HUIzTGwBizpzFmiDHmhSAI1tlnzsp3/X+tHZuiHfg38wAAAABJRU5ErkJggg==') no-repeat center / contain;
   }
   .brand-info { min-width: 0; }
   .doc-title {
@@ -536,6 +535,15 @@
     background: var(--accent-soft);
     color: var(--accent);
     border-left-color: var(--accent);
+  }
+  .layer-item[draggable="true"] { cursor: grab; }
+  .layer-item.is-dragging { opacity: .4; }
+  .layer-item.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+  .layer-item.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+  .layer-item.drop-inside {
+    outline: 1px dashed var(--accent);
+    outline-offset: -2px;
+    background: var(--accent-soft);
   }
   .layer-icon { color: var(--dim); display: flex; }
   .layer-item.active .layer-icon { color: var(--accent); }
@@ -1382,6 +1390,89 @@
   }
   .collab-member.self .tag { color: var(--accent); border-color: var(--accent-line); }
   .collab-leave { margin-top: 2px; width: 100%; justify-content: center; }
+
+  /* ============ 栏目 / 搜索 / 折叠组件（编辑器内） ============ */
+  .side-hint .tip-name { color: var(--text); font-weight: 600; font-size: 12px; }
+  .side-hint .tip-use { display: block; margin-top: 3px; color: var(--muted); }
+  .box-input { flex-wrap: wrap; }
+  .box-input input[type=range] {
+    width: 100%; height: 3px; margin: 0 0 4px;
+    accent-color: var(--accent); cursor: pointer;
+  }
+  .page.wc-book-sidebar {
+    display: grid;
+    grid-template-columns: minmax(148px, 190px) minmax(0, 1fr);
+    gap: 24px; align-items: start;
+  }
+  .page.wc-book-sidebar > [data-id] { grid-column: 2; min-width: 0; }
+  .page.wc-book-sidebar > .wc-chapter-nav {
+    grid-column: 1; grid-row: 1 / span 60;
+    position: sticky; top: 20px;
+  }
+  .page.wc-book-top > .wc-chapter-nav { position: sticky; top: 0; z-index: 20; }
+  .wc-chapter-nav {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 10px; border: 1px solid #e2e8f0;
+    background: rgba(255, 255, 255, .82);
+    border-radius: 12px;
+    font-family: var(--font-ui);
+    box-shadow: 0 4px 18px rgba(15, 23, 42, .05);
+    backdrop-filter: blur(6px);
+  }
+  .page.wc-book-top > .wc-chapter-nav { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .wc-nav-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 10px; border: 1px solid transparent; border-radius: 8px;
+    color: #475569; font-size: 13.5px; font-weight: 500;
+    cursor: pointer; user-select: none;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .wc-nav-item:hover { background: #f1f5f9; }
+  .wc-nav-item.active { background: #111827; color: #ffffff; border-color: #111827; }
+  .wc-nav-item.pinned .wc-nav-label::before { content: '★ '; color: #d3a400; }
+  .wc-nav-item.active.pinned .wc-nav-label::before { color: #ffe27a; }
+  .wc-nav-item.drag-over { border-color: #111827; }
+  .wc-nav-pin {
+    border: none; background: transparent; color: inherit;
+    opacity: .55; cursor: pointer; padding: 0 2px;
+    font-size: 12px; line-height: 1;
+  }
+  .wc-nav-pin:hover { opacity: 1; }
+  .wc-chapter-page.wc-inactive { display: none !important; }
+  .wc-search-bar { display: flex; align-items: center; gap: 8px; }
+  .wc-search-input {
+    min-width: 0; flex: 1; padding: 9px 12px;
+    border: 1px solid #dbe1ec; border-radius: 8px;
+    font-family: inherit; font-size: 14px; outline: none;
+    background: #fff; color: #0f172a;
+  }
+  .wc-search-input:focus { border-color: #111827; }
+  .wc-search-go {
+    padding: 9px 16px; border: 1px solid #111827; border-radius: 8px;
+    background: #111827; color: #fff; font-family: inherit;
+    font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .wc-search-go:hover { background: #000; }
+  .wc-search-count { font-size: 12px; color: #64748b; min-width: 42px; }
+  .wc-hit { background: #ffe600; color: #111111; padding: 0 2px; border-radius: 2px; }
+  .wc-collapse-head {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 8px 10px;
+    border: 1px solid #e2e8f0; background: #f8fafc;
+    color: #334155; font-family: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; text-align: left;
+  }
+  .wc-collapse-chev { transition: transform .35s cubic-bezier(.4, 0, .2, 1); }
+  .wc-collapsed > .wc-collapse-head .wc-collapse-chev { transform: rotate(-90deg); }
+  .wc-collapse-body {
+    display: grid; grid-template-rows: 1fr; opacity: 1;
+    transition: grid-template-rows .38s cubic-bezier(.4, 0, .2, 1), opacity .3s ease;
+  }
+  .wc-collapse-body > .wc-collapse-inner {
+    min-height: 0; overflow: hidden;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .wc-collapsed > .wc-collapse-body { grid-template-rows: 0fr; opacity: 0; }
 </style>
 </head>
 <body>
@@ -1391,12 +1482,7 @@
   <!-- 顶栏 -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-          <path d="M12 3.5L21.5 20H2.5L12 3.5z"/>
-          <path d="M12 10.5L16 17.5H8L12 10.5z" fill="currentColor" stroke="none"/>
-        </svg>
-      </div>
+      <div class="brand-mark" role="img" aria-label="CynWebcraft logo"></div>
       <div class="brand-info">
         <input class="doc-title" id="docTitle" value="我的网页" spellcheck="false" autocomplete="off">
         <div class="doc-meta"><span class="meta-brand">WEBCRAFT</span><span class="meta-slash">//</span><span>VISUAL EDITOR</span></div>
@@ -1663,10 +1749,13 @@
     blockRow: ['行布局', 'Row', 'Baris'],
     blockCard: ['卡片', 'Card', 'Kad'],
     blockSpacer: ['间距', 'Spacer', 'Jarak'],
+    blockSearch: ['搜索', 'Search', 'Carian'],
+    blockChapter: ['栏目', 'Chapter', 'Bab'],
 
     groupText: ['文本', 'Text', 'Teks'],
     groupBasic: ['基础', 'Basic', 'Asas'],
     groupLayout: ['布局', 'Layout', 'Susun Atur'],
+    groupNav: ['导航', 'Navigation', 'Navigasi'],
 
     pageConfig: ['页面设置', 'Page Settings', 'Tetapan Halaman'],
     grpContent: ['内容', 'Content', 'Kandungan'],
@@ -1719,6 +1808,25 @@
     fWrap: ['换行', 'Wrap', 'Balut'],
     fPadLeft: ['左内边距', 'Pad L', 'Lapisan Kiri'],
     fLine: ['线条', 'Line', 'Garis'],
+    fOpacity: ['透明度', 'Opacity', 'Legap'],
+    fScale: ['缩放', 'Scale', 'Skala'],
+    chapterTitle: ['栏目名称', 'Title', 'Tajuk'],
+    chapterPinned: ['标记置顶', 'Pin to top', 'Sematkan'],
+    chapterLayout: ['栏目布局', 'Nav layout', 'Susun nav'],
+    navSidebar: ['侧边栏', 'Sidebar', 'Bar sisi'],
+    navTop: ['顶栏', 'Top bar', 'Bar atas'],
+    searchPlaceholder: ['搜索提示', 'Placeholder', 'Pemegang tempat'],
+    searchButton: ['按钮文字', 'Button', 'Butang'],
+    collapseOn: ['可折叠', 'Collapsible', 'Boleh lipat'],
+    collapseOff: ['初始收起', 'Start collapsed', 'Mulai lipat'],
+    collapseLabel: ['折叠标题', 'Toggle label', 'Label lipat'],
+    pinTitle: ['置顶栏目', 'Pin chapter', 'Sematkan bab'],
+    unpinTitle: ['取消置顶', 'Unpin chapter', 'Nyah semat'],
+    toastNoMatch: ['没有找到匹配内容', 'No matches found', 'Tiada padanan'],
+    toastMatches: ['找到 {n} 处匹配', '{n} matches found', '{n} padanan dijumpai'],
+    toastSearchEmpty: ['请输入搜索关键词', 'Enter a keyword to search', 'Masukkan kata kunci'],
+    switchOn: ['开启', 'On', 'Hidup'],
+    switchOff: ['关闭', 'Off', 'Mati'],
 
     fontSystem: ['系统默认', 'System', 'Sistem'],
     fontSerif: ['衬线字体', 'Serif', 'Serif'],
@@ -1774,6 +1882,7 @@
     clearCanvas: ['清空画布', 'Clear Canvas', 'Kosongkan Kanvas'],
 
     blockHint: ['拖拽组件到画布的任意位置，或直接点击添加到页面。选中容器时，新组件会添加到容器内部。', 'Drag components anywhere onto the canvas, or click to add. When a container is selected, new components go inside it.', 'Seret komponen ke mana-mana pada kanvas, atau klik untuk tambah. Apabila bekas dipilih, komponen baharu masuk ke dalamnya.'],
+    layerDragTip: ['拖动图层可排序，或拖入容器中；顶部/底部排序，中间移入。', 'Drag layers to reorder or drop into a container: top/bottom to reorder, middle to move in.', 'Seret lapisan untuk menyusun atau masuk bekas: atas/bawah untuk susun, tengah untuk masuk.'],
     layersEmpty: ['画布还是空的', 'The canvas is empty', 'Kanvas masih kosong'],
     layersEmptyHint: ['从左侧「组件」拖入元素开始', 'Drag elements from "Components" to start', 'Seret elemen dari "Komponen" untuk mula'],
     canvasEmpty: ['从左侧拖入组件，开始搭建页面', 'Drag components from the left to start building', 'Seret komponen dari kiri untuk mula membina'],
@@ -1873,11 +1982,11 @@
     ms: { native: 'Bahasa Melayu', en: 'MALAY' }
   };
 
-  const GROUP_EN = { groupText: 'TEXT', groupBasic: 'BASIC', groupLayout: 'LAYOUT' };
+  const GROUP_EN = { groupText: 'TEXT', groupBasic: 'BASIC', groupLayout: 'LAYOUT', groupNav: 'NAVIGATION' };
 
   const THEME_DEFAULTS = {
-    dark: { accent: '#ffe600', bg: '#07080a', panel: '#111317' },
-    light: { accent: '#f2c200', bg: '#e8eaee', panel: '#f7f8fa' }
+    dark: { accent: '#ffffff', bg: '#000000', panel: '#0a0a0a' },
+    light: { accent: '#000000', bg: '#ffffff', panel: '#fafafa' }
   };
 
   const SETTINGS_KEY = 'webcraft-settings-v1';
@@ -1885,6 +1994,7 @@
   const settings = {
     theme: 'dark',
     langs: ['zh'],
+    colorsVersion: 2,
     colors: {
       dark: Object.assign({}, THEME_DEFAULTS.dark),
       light: Object.assign({}, THEME_DEFAULTS.light)
@@ -2004,7 +2114,7 @@
     v['--accent-hover'] = rgbHex(accentHover);
     v['--accent-soft'] = rgbaStr(accent, dark ? 0.1 : 0.15);
     v['--accent-line'] = rgbaStr(dark ? accent : mixRgb(accent, [0, 0, 0], 0.35), 0.4);
-    v['--accent-2'] = dark ? '#00d8e6' : '#0097a7';
+    v['--accent-2'] = dark ? '#bdbdbd' : '#6b6b6b';
     v['--bg'] = rgbHex(bg);
     v['--panel'] = rgbHex(panel);
     v['--panel-2'] = rgbHex(mixRgb(panel, text, 0.06));
@@ -2033,12 +2143,12 @@
     v['--modal-bg'] = rgbHex(mixRgb(panel, text, 0.02));
     v['--modal-head-bg'] = rgbHex(mixRgb(panel, bg, 0.55));
     v['--modal-border'] = rgbHex(mixRgb(panel, text, 0.16));
-    v['--code-bg'] = dark ? '#060708' : '#14161a';
-    v['--code-border'] = dark ? '#20242b' : '#2a2f38';
-    v['--code-text'] = '#aeb5c2';
+    v['--code-bg'] = dark ? '#060606' : '#161616';
+    v['--code-border'] = dark ? '#242424' : '#2d2d2d';
+    v['--code-text'] = '#b6b6b6';
     v['--code-tag'] = rgbHex(accent);
-    v['--code-attr'] = '#7c8492';
-    v['--code-str'] = '#4fd6c8';
+    v['--code-attr'] = '#858585';
+    v['--code-str'] = dark ? '#cfcfcf' : '#d0d0d0';
     v['--canvas-bg'] = rgbHex(bg);
     v['--page-border'] = rgbHex(mixRgb(panel, text, 0.28));
     v['--stripe'] = rgbHex(mixRgb(panel, text, 0.14));
@@ -2099,7 +2209,8 @@
         const valid = data.langs.filter(l => LANG_META[l]);
         if (valid.length) settings.langs = valid.slice(0, 2);
       }
-      if (data.colors) {
+      // 旧版本保存的黄色配色不再沿用，默认配色统一为黑白
+      if (data.colorsVersion === 2 && data.colors) {
         ['dark', 'light'].forEach(th => {
           if (!data.colors[th]) return;
           ['accent', 'bg', 'panel'].forEach(k => {
@@ -2318,7 +2429,7 @@
   const PLACEHOLDER_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640">' +
     '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="#6d5efc"/><stop offset="1" stop-color="#2dd4bf"/>' +
+    '<stop offset="0" stop-color="#9a9a9a"/><stop offset="1" stop-color="#3f3f3f"/>' +
     '</linearGradient></defs>' +
     '<rect width="1200" height="640" fill="url(#g)"/>' +
     '<circle cx="960" cy="120" r="200" fill="rgba(255,255,255,.16)"/>' +
@@ -2372,6 +2483,10 @@
     moon: '<path d="M20 14.5A8.5 8.5 0 019.5 4 7 7 0 1020 14.5z"/>',
     check: '<path d="M5 12l5 5L20 7"/>',
     users: '<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    chapter: '<path d="M4 5h7a3 3 0 013 3v11a3 3 0 00-3-3H4z"/><path d="M20 5h-3a3 3 0 00-3 3v11a3 3 0 013-3h3z"/>',
+    pin: '<path d="M12 17v5"/><path d="M8 3h8l-1 6 3 3H6l3-3-1-6z"/>',
+    chevron: '<path d="M6 9l6 6 6-6"/>',
     arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>'
   };
 
@@ -2484,10 +2599,46 @@
       label: '间距', key: 'blockSpacer', icon: 'spacer', group: 'groupLayout',
       defaultProps: {},
       defaultStyle: { height: '24px', width: '100%' }
+    },
+    search: {
+      label: '搜索', key: 'blockSearch', icon: 'search', group: 'groupNav',
+      defaultProps: { placeholder: '搜索页面内容…', buttonText: '搜索' },
+      defaultStyle: { margin: '0 0 18px' }
+    },
+    chapter: {
+      label: '栏目', key: 'blockChapter', icon: 'chapter', group: 'groupNav',
+      isContainer: true,
+      defaultProps: { title: '新栏目', pinned: false, layout: 'sidebar' },
+      defaultStyle: { margin: '0' }
     }
   };
 
-  const BLOCK_GROUPS = ['groupText', 'groupBasic', 'groupLayout'];
+  const BLOCK_GROUPS = ['groupText', 'groupBasic', 'groupLayout', 'groupNav'];
+
+  /* 组件悬停提示：描述 + 简短用法（保持短句，避免 TIP 栏过长） */
+  const BLOCK_TIPS = {
+    heading: ['主标题。双击改文字，右侧可调字号与字重。', 'Main title. Double-click to edit; adjust size at right.', 'Tajuk utama. Klik dua kali untuk edit.'],
+    text: ['正文段落。双击直接编辑，支持换行。', 'Body paragraph. Double-click to edit, supports line breaks.', 'Perenggan badan. Klik dua kali untuk edit.'],
+    badge: ['小标签，用于状态或分类。双击改文字。', 'Small tag for status or category. Double-click to edit.', 'Tag kecil untuk status. Klik dua kali untuk edit.'],
+    quote: ['引用块，突出一段话。双击改文字。', 'Quote block to emphasize text. Double-click to edit.', 'Blok petikan. Klik dua kali untuk edit.'],
+    list: ['项目列表。右侧每行输入一项。', 'Bullet list. Enter one item per line at right.', 'Senarai. Satu item setiap baris di kanan.'],
+    button: ['跳转按钮。右侧可改文字与链接地址。', 'Link button. Edit label and URL at right.', 'Butang pautan. Edit label dan URL di kanan.'],
+    image: ['图片。拖宽度滑块可缩放，右侧填图片地址。', 'Image. Drag width slider to resize; set URL at right.', 'Imej. Seret gelangsar lebar untuk saiz.'],
+    input: ['输入框。右侧设置占位提示文字。', 'Text field. Set placeholder text at right.', 'Medan teks. Tetapkan pemegang tempat di kanan.'],
+    divider: ['分割线，分隔上下内容。右侧调线条与间距。', 'Divider. Adjust line and margin at right.', 'Pembahagi. Laras garis dan jidar di kanan.'],
+    container: ['容器，可放入其他组件。右侧开启折叠。', 'Container for child blocks. Enable collapse at right.', 'Bekas untuk blok lain. Aktifkan lipatan di kanan.'],
+    row: ['横向排列多个组件。右侧可调间距与对齐。', 'Arranges child blocks in a row. Adjust gap at right.', 'Susun blok secara mendatar. Laras jarak di kanan.'],
+    card: ['卡片容器，适合图文组合。右侧可调圆角阴影。', 'Card container for grouped content. Adjust radius at right.', 'Kad untuk kumpulan kandungan. Laras jejari di kanan.'],
+    spacer: ['空白间距。拖动高度滑块调整。', 'Empty space. Drag the height slider to adjust.', 'Ruang kosong. Seret gelangsar tinggi.'],
+    search: ['上位组件：成品网页中搜索全文，自动跳到命中栏目并高亮。', 'Searches all page text; jumps to the matching chapter and highlights it.', 'Cari semua teks; pergi ke bab yang sepadan dan sorot.'],
+    chapter: ['像电子书分章节：点击栏目切换页面，可拖拽排序、置顶。', 'Switches chapter pages like an ebook; drag to reorder or pin.', 'Tukar halaman seperti buku; seret untuk susun atau semat.']
+  };
+
+  function blockTipText(type) {
+    const arr = BLOCK_TIPS[type] || ['', '', ''];
+    const i = { zh: 0, en: 1, ms: 2 }[settings.langs[0]] || 0;
+    return arr[i] || arr[0];
+  }
 
   /* ============================================================
    *  共同编辑（公共 MQTT 短码房间）
@@ -2760,6 +2911,7 @@
       rev: collab.rev,
       ts: Date.now(),
       page: state.page,
+      book: state.book,
       tree: state.tree
     });
   }
@@ -2778,6 +2930,7 @@
       return;
     }
     state.page = Object.assign({}, defaultPage(), data.page);
+    state.book = normalizeBook(data.book);
     state.tree = normalizeTree(data.tree);
     if (state.selectedId && !findNode(state.selectedId)) state.selectedId = null;
     docTitleInput.value = state.page.title || '';
@@ -3144,11 +3297,19 @@
 
   const state = {
     page: defaultPage(),
+    book: { layout: 'sidebar', activeId: null },
     tree: [],
     selectedId: null,
     device: 'desktop',
     preview: false
   };
+
+  function normalizeBook(book) {
+    return {
+      layout: book && book.layout === 'top' ? 'top' : 'sidebar',
+      activeId: book && book.activeId ? book.activeId : null
+    };
+  }
 
   let history = [];
   let hIndex = -1;
@@ -3156,6 +3317,7 @@
 
   let dragState = null;
   let lastDropTarget = null;
+  let lastLayerDrop = null;
   let hoverRaf = null;
   let lastExportCode = '';
   let toastTimer = null;
@@ -3228,7 +3390,7 @@
   function defaultPage() {
     return {
       title: '我的网页',
-      backgroundColor: '#f4f6fb',
+      backgroundColor: '#f7f7f7',
       maxWidth: '980px',
       padding: '64px 32px',
       fontFamily: 'system'
@@ -3379,6 +3541,8 @@
       extra = ' · ' + String(n.props.text).replace(/\s+/g, ' ').slice(0, 10);
     } else if (n.type === 'list' && n.props && n.props.items) {
       extra = ' · ' + n.props.items.length;
+    } else if (n.type === 'chapter' && n.props && n.props.title) {
+      extra = ' · ' + String(n.props.title).slice(0, 10);
     }
     return (def ? t(def.key) : n.type) + extra;
   }
@@ -3424,6 +3588,8 @@
       case 'badge': el = document.createElement('span'); break;
       case 'list': el = document.createElement('ul'); break;
       case 'spacer': el = document.createElement('div'); break;
+      case 'search': el = document.createElement('div'); break;
+      case 'chapter': el = document.createElement('div'); break;
       default: el = document.createElement('div');
     }
     el.dataset.id = node.id;
@@ -3449,13 +3615,230 @@
       case 'list':
         renderListItems(el, node);
         break;
+      case 'search': {
+        el.classList.add('wc-search-bar');
+        const input = document.createElement('input');
+        input.type = 'search';
+        input.className = 'wc-search-input';
+        input.placeholder = node.props.placeholder || '搜索页面内容…';
+        input.readOnly = !state.preview;
+        input.dataset.searchInput = '1';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wc-search-go';
+        btn.textContent = node.props.buttonText || '搜索';
+        btn.dataset.searchGo = '1';
+        const count = document.createElement('span');
+        count.className = 'wc-search-count';
+        count.dataset.searchCount = '1';
+        el.appendChild(input);
+        el.appendChild(btn);
+        el.appendChild(count);
+        break;
+      }
+      case 'chapter':
+        el.classList.add('wc-chapter-page');
+        el.dataset.chapterId = node.id;
+        el.dataset.title = node.props.title || '';
+        el.dataset.pinned = node.props.pinned ? '1' : '0';
+        break;
     }
     if (node.type === 'button') el.setAttribute('href', safeHref(node.props.href));
 
+    let childHost = el;
+    if ((node.type === 'container' || node.type === 'row' || node.type === 'card') && node.props && node.props.collapsible) {
+      el.classList.add('wc-collapsible');
+      if (node.props.collapsed) el.classList.add('wc-collapsed');
+      const head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'wc-collapse-head';
+      head.dataset.collapseToggle = '1';
+      head.innerHTML = '<span data-collapse-label>' + escapeHTML(node.props.collapseLabel || '展开 / 收起') + '</span>' +
+        '<span class="wc-collapse-chev">' + icon('chevron', 14) + '</span>';
+      const body = document.createElement('div');
+      body.className = 'wc-collapse-body';
+      const inner = document.createElement('div');
+      inner.className = 'wc-collapse-inner';
+      inner.style.gap = node.style.gap || '12px';
+      body.appendChild(inner);
+      el.appendChild(head);
+      el.appendChild(body);
+      childHost = inner;
+    }
+
     if (node.children && node.children.length) {
-      node.children.forEach(c => el.appendChild(createEl(c)));
+      node.children.forEach(c => childHost.appendChild(createEl(c)));
     }
     return el;
+  }
+
+  /* ---------- 栏目 / 搜索 / 折叠：编辑器端逻辑 ---------- */
+
+  function getChapters() {
+    return state.tree.filter(n => n.type === 'chapter');
+  }
+
+  function sortedChapters() {
+    return getChapters().slice().sort((a, b) => {
+      const pa = a.props && a.props.pinned ? 1 : 0;
+      const pb = b.props && b.props.pinned ? 1 : 0;
+      if (pa !== pb) return pb - pa;
+      return state.tree.indexOf(a) - state.tree.indexOf(b);
+    });
+  }
+
+  function ensureActiveChapter() {
+    const chapters = getChapters();
+    if (!chapters.length) {
+      state.book.activeId = null;
+      return null;
+    }
+    if (!chapters.some(c => c.id === state.book.activeId)) state.book.activeId = chapters[0].id;
+    return findNode(state.book.activeId);
+  }
+
+  function buildChapterNav(chapters) {
+    const nav = el('div', 'wc-chapter-nav');
+    nav.dataset.navRoot = '1';
+    chapters.forEach(ch => {
+      const item = el('div', 'wc-nav-item' +
+        (ch.id === state.book.activeId ? ' active' : '') +
+        (ch.props && ch.props.pinned ? ' pinned' : ''));
+      item.dataset.navId = ch.id;
+      item.draggable = true;
+      item.setAttribute('role', 'button');
+      const label = el('span', 'wc-nav-label', ch.props.title || '新栏目');
+      item.appendChild(label);
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      pin.className = 'wc-nav-pin';
+      pin.dataset.navPin = ch.id;
+      pin.title = tBoth(ch.props && ch.props.pinned ? 'unpinTitle' : 'pinTitle');
+      pin.textContent = ch.props && ch.props.pinned ? '★' : '☆';
+      item.appendChild(pin);
+      nav.appendChild(item);
+    });
+    return nav;
+  }
+
+  function activateChapter(id, opts) {
+    opts = opts || {};
+    if (!findNode(id) || id === state.book.activeId) return;
+    state.book.activeId = id;
+    clearSearchMarks(pageEl);
+    renderPage();
+    updateOverlay();
+    if (opts.scroll) {
+      const target = pageEl.querySelector('[data-chapter-id="' + id + '"]');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (!opts.silent) commit();
+  }
+
+  function reorderChapter(srcId, targetId) {
+    if (srcId === targetId) return;
+    const from = findLocation(srcId);
+    const to = findLocation(targetId);
+    if (!from || !to || from.list !== to.list) return;
+    const moved = from.list.splice(from.index, 1)[0];
+    const idx = from.list.findIndex(x => x.id === targetId);
+    from.list.splice(idx < 0 ? from.list.length : idx, 0, moved);
+    renderPage();
+    updateOverlay();
+    commit(true);
+  }
+
+  function clearSearchMarks(root) {
+    $$('mark.wc-hit', root).forEach(m => {
+      const parent = m.parentNode;
+      if (!parent) return;
+      parent.replaceChild(document.createTextNode(m.textContent), m);
+      parent.normalize();
+    });
+  }
+
+  function highlightMatches(root, query) {
+    const lower = query.toLowerCase();
+    if (!lower) return 0;
+    const skip = '.wc-chapter-nav, .wc-search-bar, .wc-collapse-head';
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        if (!n.nodeValue || !n.nodeValue.toLowerCase().includes(lower)) return NodeFilter.FILTER_REJECT;
+        const p = n.parentElement;
+        if (p && p.closest(skip)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    let count = 0;
+    nodes.forEach(node => {
+      const text = node.nodeValue;
+      const idxs = [];
+      let from = 0;
+      while (from <= text.length) {
+        const i = text.toLowerCase().indexOf(lower, from);
+        if (i === -1) break;
+        idxs.push(i);
+        from = i + lower.length;
+      }
+      if (!idxs.length) return;
+      const frag = document.createDocumentFragment();
+      let pos = 0;
+      idxs.forEach(i => {
+        if (i > pos) frag.appendChild(document.createTextNode(text.slice(pos, i)));
+        const mark = document.createElement('mark');
+        mark.className = 'wc-hit';
+        mark.textContent = text.slice(i, i + lower.length);
+        frag.appendChild(mark);
+        pos = i + lower.length;
+      });
+      if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+      node.parentNode.replaceChild(frag, node);
+      count += idxs.length;
+    });
+    return count;
+  }
+
+  function runSearch(query) {
+    query = String(query == null ? '' : query).trim();
+    clearSearchMarks(pageEl);
+    if (!query) {
+      toast(tBoth('toastSearchEmpty'));
+      return 0;
+    }
+    const lower = query.toLowerCase();
+    const scopes = $$('[data-chapter-id]', pageEl);
+    const searchScopes = scopes.length ? scopes : [pageEl];
+    let target = null;
+    searchScopes.forEach(scope => {
+      if (!target && scope.textContent.toLowerCase().includes(lower)) target = scope;
+    });
+    if (!target) {
+      toast(tBoth('toastNoMatch'));
+      $$('[data-search-count]', pageEl).forEach(x => x.textContent = '0');
+      return 0;
+    }
+    const id = target.dataset.chapterId;
+    if (id && id !== state.book.activeId) {
+      state.book.activeId = id;
+      renderPage();
+      target = pageEl.querySelector('[data-chapter-id="' + id + '"]') || target;
+    }
+    const count = highlightMatches(target, query);
+    $$('[data-search-count]', pageEl).forEach(x => x.textContent = String(count));
+    if (state.preview) toast(t('toastMatches').replace('{n}', count));
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return count;
+  }
+
+  function toggleCollapse(node) {
+    if (!node || !node.props) return;
+    node.props.collapsed = !node.props.collapsed;
+    const target = pageEl.querySelector('[data-id="' + node.id + '"]');
+    if (target) target.classList.toggle('wc-collapsed', !!node.props.collapsed);
+    updateOverlay();
+    commit();
   }
 
   function applyPageStyle() {
@@ -3470,6 +3853,9 @@
     pageEl.style.fontFamily = FONT_STACK[state.page.fontFamily] || FONT_STACK.system;
     pageEl.style.backgroundColor = state.page.backgroundColor || '#ffffff';
     pageEl.style.minHeight = state.preview ? '100vh' : '600px';
+    const hasChapters = getChapters().length > 0;
+    pageEl.classList.toggle('wc-book-sidebar', hasChapters && state.book.layout !== 'top');
+    pageEl.classList.toggle('wc-book-top', hasChapters && state.book.layout === 'top');
     if (state.preview) {
       canvasScrollEl.style.background = state.page.backgroundColor || '#ffffff';
     } else {
@@ -3486,7 +3872,15 @@
         (sub ? '<div class="empty-sub">' + escapeHTML(sub) + '</div>' : '');
       pageEl.appendChild(empty);
     } else {
-      state.tree.forEach(n => pageEl.appendChild(createEl(n)));
+      const chapters = sortedChapters();
+      ensureActiveChapter();
+      state.tree.forEach(n => {
+        const nodeEl = createEl(n);
+        if (n.type === 'chapter' && n.id !== state.book.activeId) nodeEl.classList.add('wc-inactive');
+        pageEl.appendChild(nodeEl);
+      });
+      if (chapters.length) pageEl.insertBefore(buildChapterNav(chapters), pageEl.firstChild);
+      applyPageStyle();
     }
     const cc = document.getElementById('canvasCount');
     if (cc) {
@@ -3533,6 +3927,27 @@
       case 'list':
         renderListItems(el, node);
         break;
+      case 'search': {
+        const input = $('[data-search-input]', el);
+        const btn = $('[data-search-go]', el);
+        if (input) {
+          input.placeholder = node.props.placeholder || '搜索页面内容…';
+          input.readOnly = !state.preview;
+        }
+        if (btn) btn.textContent = node.props.buttonText || '搜索';
+        break;
+      }
+      case 'chapter':
+        el.dataset.title = node.props.title || '';
+        el.dataset.pinned = node.props.pinned ? '1' : '0';
+        break;
+    }
+    if (el.classList.contains('wc-collapsible')) {
+      el.classList.toggle('wc-collapsed', !!node.props.collapsed);
+      const label = $('[data-collapse-label]', el);
+      if (label) label.textContent = node.props.collapseLabel || '展开 / 收起';
+      const inner = $('.wc-collapse-inner', el);
+      if (inner) inner.style.gap = node.style.gap || '12px';
     }
   }
 
@@ -3658,7 +4073,7 @@
    * ============================================================ */
 
   function snapshot() {
-    return JSON.stringify({ page: state.page, tree: state.tree });
+    return JSON.stringify({ page: state.page, book: state.book, tree: state.tree });
   }
 
   function commit(immediate) {
@@ -3686,6 +4101,7 @@
   function restore(snapStr) {
     const data = JSON.parse(snapStr);
     state.page = data.page;
+    state.book = normalizeBook(data.book);
     state.tree = data.tree;
     if (state.selectedId && !findNode(state.selectedId)) state.selectedId = null;
     docTitleInput.value = state.page.title || '';
@@ -3830,19 +4246,36 @@
     const arr = parseBox(value);
     const labels = ['↑', '→', '↓', '←'];
     const inputs = [];
+    const ranges = [];
+    const emit = () => {
+      const vals = inputs.map(x => {
+        const v = parseFloat(x.value);
+        return isNaN(v) ? 0 : v;
+      });
+      onChange(buildBox(vals));
+    };
     arr.forEach((n, i) => {
       const cell = el('div', 'box-input');
+      const range = document.createElement('input');
+      range.type = 'range';
+      range.min = 0;
+      range.max = 160;
+      range.step = 2;
+      range.value = n;
+      range.addEventListener('input', () => {
+        inputs[i].value = range.value;
+        emit();
+      });
       const inp = document.createElement('input');
       inp.type = 'number';
       inp.value = n;
       inp.addEventListener('input', () => {
-        const vals = inputs.map(x => {
-          const v = parseFloat(x.value);
-          return isNaN(v) ? 0 : v;
-        });
-        onChange(buildBox(vals));
+        range.value = isNaN(parseFloat(inp.value)) ? 0 : parseFloat(inp.value);
+        emit();
       });
       inputs.push(inp);
+      ranges.push(range);
+      cell.appendChild(range);
       cell.appendChild(inp);
       cell.appendChild(el('span', '', labels[i]));
       wrap.appendChild(cell);
@@ -3883,31 +4316,65 @@
       case 'select': return selectControl(field.options, value, setVal);
       case 'align': return alignControl(value, setVal);
       case 'box': return boxControl(value, setVal);
-      case 'range': return rangeControl(value, field, setVal);
+      case 'range':
+      case 'slider': return numberControl(value, field, setVal);
       default: return textControl(value, field.ph, setVal);
     }
   }
 
-  function rangeControl(value, field, onChange) {
+  function parseNumericValue(v) {
+    const m = String(v == null ? '' : v).match(/^\s*(-?\d+(?:\.\d+)?)\s*(px|%|em|rem|vh|vw|deg)?\s*$/i);
+    if (!m) return { num: NaN, unit: '' };
+    return { num: parseFloat(m[1]), unit: m[2] || '' };
+  }
+
+  // 数值 + 滑块联动控件：既能拖动，也能直接输入精确值
+  function numberControl(value, field, onChange) {
     const wrap = el('div', 'range-row');
+    const parsed = parseNumericValue(value);
     const min = field.min != null ? field.min : 0;
-    const max = field.max != null ? field.max : 1;
-    const step = field.step != null ? field.step : 0.05;
-    const num = value === '' || value == null ? max : parseFloat(value);
+    const max = field.max != null ? field.max : 100;
+    const step = field.step != null ? field.step : 1;
+    const unit = field.unit !== undefined ? field.unit : parsed.unit;
+    const num = isNaN(parsed.num) ? min : Math.max(min, Math.min(max, parsed.num));
+
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = min;
+    slider.max = max;
+    slider.step = step;
+    slider.value = num;
+
     const input = document.createElement('input');
-    input.type = 'range';
-    input.min = min;
-    input.max = max;
-    input.step = step;
-    input.value = isNaN(num) ? max : num;
-    const label = el('span', 'range-val', String(input.value));
+    input.className = 'input';
+    input.type = 'text';
+    input.value = value == null ? '' : String(value);
+    input.style.width = '62px';
+    input.style.minWidth = '62px';
+    input.style.flex = '0 0 62px';
+    input.style.padding = '5px 6px';
+
+    const applyNum = n => {
+      let v = String(n);
+      if (unit) v += unit;
+      input.value = v;
+      onChange(v);
+    };
+    slider.addEventListener('input', () => applyNum(slider.value));
     input.addEventListener('input', () => {
-      label.textContent = input.value;
+      const p = parseNumericValue(input.value);
+      if (isNaN(p.num)) return;
+      slider.value = Math.max(min, Math.min(max, p.num));
       onChange(input.value);
     });
+
+    wrap.appendChild(slider);
     wrap.appendChild(input);
-    wrap.appendChild(label);
     return wrap;
+  }
+
+  function rangeControl(value, field, onChange) {
+    return numberControl(value, field, onChange);
   }
 
   /* ============================================================
@@ -3917,10 +4384,10 @@
   const TEXT_FIELDS = [
     { key: 'color', label: 'fTextColor', type: 'color' },
     { key: 'fontFamily', label: 'fFont', type: 'select', options: FONT_OPTIONS },
-    { key: 'fontSize', label: 'fFontSize', type: 'text', ph: '16px' },
+    { key: 'fontSize', label: 'fFontSize', type: 'slider', min: 8, max: 96, step: 1, unit: 'px' },
     { key: 'fontWeight', label: 'fWeight', type: 'select', options: WEIGHT_OPTIONS },
-    { key: 'lineHeight', label: 'fLineHeight', type: 'text', ph: '1.6' },
-    { key: 'letterSpacing', label: 'fLetterSpacing', type: 'text', ph: '0' },
+    { key: 'lineHeight', label: 'fLineHeight', type: 'slider', min: 0.8, max: 3, step: 0.05, unit: '' },
+    { key: 'letterSpacing', label: 'fLetterSpacing', type: 'slider', min: -4, max: 12, step: 0.1, unit: 'px' },
     { key: 'textAlign', label: 'fAlign', type: 'align' }
   ];
 
@@ -3932,15 +4399,16 @@
   const SURFACE_FIELDS = [
     { key: 'backgroundColor', label: 'fBg', type: 'color' },
     { key: 'border', label: 'fBorder', type: 'text', ph: '1px solid #e2e8f0' },
-    { key: 'borderRadius', label: 'fRadius', type: 'text', ph: '16px' },
-    { key: 'boxShadow', label: 'fShadow', type: 'select', options: SHADOW_OPTIONS }
+    { key: 'borderRadius', label: 'fRadius', type: 'slider', min: 0, max: 80, step: 1, unit: 'px' },
+    { key: 'boxShadow', label: 'fShadow', type: 'select', options: SHADOW_OPTIONS },
+    { key: 'opacity', label: 'fOpacity', type: 'slider', min: 0, max: 1, step: 0.05, unit: '' }
   ];
 
   const LAYOUT_FIELDS = [
     { key: 'flexDirection', label: 'fDirection', type: 'select', options: [['column', 'dirColumn'], ['row', 'dirRow']] },
     { key: 'alignItems', label: 'fAlignItems', type: 'select', options: [['stretch', 'aiStretch'], ['flex-start', 'aiStart'], ['center', 'aiCenter'], ['flex-end', 'aiEnd']] },
     { key: 'justifyContent', label: 'fJustify', type: 'select', options: [['flex-start', 'jcStart'], ['center', 'jcCenter'], ['flex-end', 'jcEnd'], ['space-between', 'jcBetween']] },
-    { key: 'gap', label: 'fGap', type: 'text', ph: '16px' },
+    { key: 'gap', label: 'fGap', type: 'slider', min: 0, max: 80, step: 1, unit: 'px' },
     { key: 'flexWrap', label: 'fWrap', type: 'select', options: [['wrap', 'wrapAuto'], ['nowrap', 'wrapNone']] }
   ];
 
@@ -3956,9 +4424,9 @@
         title: 'grpList',
         fields: [
           { key: 'color', label: 'fTextColor', type: 'color' },
-          { key: 'fontSize', label: 'fFontSize', type: 'text' },
-          { key: 'lineHeight', label: 'fLineHeight', type: 'text' },
-          { key: 'paddingLeft', label: 'fPadLeft', type: 'text' },
+          { key: 'fontSize', label: 'fFontSize', type: 'slider', min: 8, max: 48, step: 1, unit: 'px' },
+          { key: 'lineHeight', label: 'fLineHeight', type: 'slider', min: 0.8, max: 3, step: 0.05, unit: '' },
+          { key: 'paddingLeft', label: 'fPadLeft', type: 'slider', min: 0, max: 80, step: 1, unit: 'px' },
           { key: 'margin', label: 'fMargin', type: 'box' }
         ]
       });
@@ -3968,7 +4436,7 @@
         fields: [
           { key: 'color', label: 'fTextColor', type: 'color' },
           { key: 'fontFamily', label: 'fFont', type: 'select', options: FONT_OPTIONS },
-          { key: 'fontSize', label: 'fFontSize', type: 'text' },
+          { key: 'fontSize', label: 'fFontSize', type: 'slider', min: 8, max: 48, step: 1, unit: 'px' },
           { key: 'fontWeight', label: 'fWeight', type: 'select', options: WEIGHT_OPTIONS }
         ]
       });
@@ -3987,7 +4455,7 @@
       groups.push({
         title: 'blockImage',
         fields: [
-          { key: 'width', label: 'fWidth', type: 'text', ph: '100%' },
+          { key: 'width', label: 'fWidth', type: 'slider', min: 10, max: 100, step: 1, unit: '%' },
           { key: 'height', label: 'fHeight', type: 'text', ph: 'auto' },
           { key: 'objectFit', label: 'fFit', type: 'select', options: [['cover', 'fitCover'], ['contain', 'fitContain'], ['fill', 'fitFill']] },
           { key: 'borderRadius', label: 'fRadius', type: 'text' },
@@ -4002,8 +4470,8 @@
       groups.push({
         title: 'grpSize',
         fields: [
-          { key: 'width', label: 'fWidth', type: 'text', ph: 'auto' },
-          { key: 'minHeight', label: 'fMinHeight', type: 'text', ph: 'auto' }
+          { key: 'width', label: 'fWidth', type: 'slider', min: 10, max: 100, step: 1, unit: '%' },
+          { key: 'minHeight', label: 'fMinHeight', type: 'slider', min: 0, max: 600, step: 10, unit: 'px' }
         ]
       });
     } else if (type === 'divider') {
@@ -4025,14 +4493,27 @@
           { key: 'border', label: 'fBorder', type: 'text' },
           { key: 'backgroundColor', label: 'fBg', type: 'color' },
           { key: 'color', label: 'fTextColor', type: 'color' },
-          { key: 'fontSize', label: 'fFontSize', type: 'text' }
+          { key: 'fontSize', label: 'fFontSize', type: 'slider', min: 8, max: 48, step: 1, unit: 'px' }
         ]
       });
     } else if (type === 'spacer') {
       groups.push({
         title: 'grpSize',
-        fields: [{ key: 'height', label: 'fHeight', type: 'text', ph: '24px' }]
+        fields: [{ key: 'height', label: 'fHeight', type: 'slider', min: 0, max: 200, step: 2, unit: 'px' }]
       });
+    } else if (type === 'search') {
+      groups.push({ title: 'grpBox', fields: BOX_FIELDS });
+      groups.push({
+        title: 'grpAppearance',
+        fields: [
+          { key: 'backgroundColor', label: 'fBg', type: 'color' },
+          { key: 'borderRadius', label: 'fRadius', type: 'slider', min: 0, max: 40, step: 1, unit: 'px' },
+          { key: 'padding', label: 'fPadding', type: 'box' }
+        ]
+      });
+    } else if (type === 'chapter') {
+      groups.push({ title: 'grpLayout', fields: LAYOUT_FIELDS });
+      groups.push({ title: 'grpBox', fields: BOX_FIELDS });
     }
     return groups;
   }
@@ -4067,6 +4548,26 @@
         commit();
       });
       addField(wrap, labelKey, ta, true);
+    }
+
+    function addToggle(labelKey, key, after) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const sync = () => {
+        b.className = 'btn' + (node.props[key] ? ' primary' : ' ghost');
+        b.style.width = '100%';
+        b.textContent = tBoth(node.props[key] ? 'switchOn' : 'switchOff');
+      };
+      sync();
+      b.addEventListener('click', () => {
+        node.props[key] = !node.props[key];
+        sync();
+        if (after) after(node.props[key]);
+        updateNodeDom(node);
+        commit();
+      });
+      addField(wrap, labelKey, b);
+      return b;
     }
 
     if (type === 'heading' || type === 'text' || type === 'quote' || type === 'badge') {
@@ -4143,6 +4644,33 @@
         commit();
       });
       addField(wrap, 'listItems', ta, true);
+    } else if (type === 'chapter') {
+      addText('chapterTitle', 'title', 1);
+      addToggle('chapterPinned', 'pinned', () => {
+        renderPage();
+        updateOverlay();
+      });
+      addField(wrap, 'chapterLayout', selectControl([['sidebar', 'navSidebar'], ['top', 'navTop']], state.book.layout, v => {
+        state.book.layout = v;
+        getChapters().forEach(c => { c.props.layout = v; });
+        applyPageStyle();
+        renderPage();
+        updateOverlay();
+        commit();
+      }));
+    } else if (type === 'search') {
+      addText('searchPlaceholder', 'placeholder', 1);
+      addText('searchButton', 'buttonText', 1);
+    } else if (type === 'container' || type === 'row' || type === 'card') {
+      addText('collapseLabel', 'collapseLabel', 1);
+      addToggle('collapseOn', 'collapsible', () => {
+        renderPage();
+        updateOverlay();
+      });
+      addToggle('collapseOff', 'collapsed', () => {
+        renderPage();
+        updateOverlay();
+      });
     } else {
       const tip = el('p', 'props-tip');
       tip.innerHTML = tBlock('noContent');
@@ -4195,7 +4723,8 @@
     groups.forEach(g => addGroup(wrap, g.title, g.fields, node));
 
     const tip = el('p', 'props-tip');
-    tip.innerHTML = tBlock('tip');
+    const desc = blockTipText(node.type);
+    tip.innerHTML = (desc ? escapeHTML(desc) + '<br>' : '') + tBlock('tip');
     wrap.appendChild(tip);
 
     propsPanel.appendChild(wrap);
@@ -4269,6 +4798,7 @@
       confirmDialog('confirmRestoreTitle', 'confirmRestoreDesc', () => {
         state.tree = defaultTree();
         state.page = defaultPage();
+        state.book = { layout: 'sidebar', activeId: null };
         state.selectedId = null;
         docTitleInput.value = state.page.title;
         renderAll();
@@ -4313,6 +4843,8 @@
       nodes.forEach(n => {
         const item = el('div', 'layer-item' + (n.id === state.selectedId ? ' active' : ''));
         item.dataset.layerId = n.id;
+        item.draggable = true;
+        item.title = tBoth('layerDragTip');
         item.style.paddingLeft = (8 + depth * 14) + 'px';
         const ic = el('span', 'layer-icon');
         ic.innerHTML = icon(BLOCKS[n.type] ? BLOCKS[n.type].icon : 'container', 14);
@@ -4355,6 +4887,17 @@
    *  组件面板
    * ============================================================ */
 
+  function setSideHint(type) {
+    const hint = $('.side-hint', blocksPanel);
+    if (!hint) return;
+    if (type && BLOCKS[type]) {
+      hint.innerHTML = '<span class="tip-name">' + escapeHTML(t(BLOCKS[type].key)) + '</span>' +
+        '<span class="tip-use">' + escapeHTML(blockTipText(type)) + '</span>';
+    } else {
+      hint.innerHTML = tBlock('blockHint');
+    }
+  }
+
   function renderBlocks() {
     blocksPanel.innerHTML = '';
     const groups = {};
@@ -4379,8 +4922,10 @@
         const item = el('div', 'block-item');
         item.draggable = true;
         item.dataset.block = type;
-        item.title = tBoth('blockTip');
+        item.title = tBoth('blockTip') + ' · ' + blockTipText(type);
         item.innerHTML = icon(def.icon, 16) + tHTML(def.key);
+        item.addEventListener('mouseenter', () => setSideHint(type));
+        item.addEventListener('mouseleave', () => setSideHint(null));
         item.addEventListener('dragstart', e => {
           dragState = { kind: 'new', type: type };
           e.dataTransfer.effectAllowed = 'copy';
@@ -4540,6 +5085,11 @@
     lastDropTarget = null;
     hideDropLine();
     $$('.is-dragging', pageEl).forEach(x => x.classList.remove('is-dragging'));
+    if (layersPanel) {
+      $$('.is-dragging', layersPanel).forEach(x => x.classList.remove('is-dragging'));
+      clearLayerDropMarks();
+    }
+    lastLayerDrop = null;
   }
 
   function computeDropTarget(x, y) {
@@ -4564,7 +5114,7 @@
 
     const def = BLOCKS[node.type];
     if (def && def.isContainer) {
-      const childEls = Array.from(hit.children).filter(c => c.dataset && c.dataset.id);
+      const childEls = Array.from(hit.querySelectorAll('[data-id]')).filter(c => c.closest('[data-id]') === hit);
       if (!childEls.length) {
         return { parentId: node.id, index: 0, mode: 'inside', el: hit };
       }
@@ -4641,6 +5191,146 @@
   }
 
   /* ============================================================
+   *  图层面板拖放：排序 / 移入容器
+   * ============================================================ */
+
+  function clearLayerDropMarks() {
+    $$('.layer-item', layersPanel).forEach(x => {
+      x.classList.remove('drop-before', 'drop-after', 'drop-inside');
+    });
+  }
+
+  function canAcceptLayerDrop(type, srcId, targetId, mode) {
+    if (!type || !targetId) return false;
+    const target = findNode(targetId);
+    if (!target) return false;
+    const src = srcId ? findNode(srcId) : null;
+    if (srcId && (!src || srcId === targetId)) return false;
+    if (src && containsNode(src, targetId)) return false;
+
+    const targetLoc = findLocation(targetId);
+    let parentId = null;
+    if (mode === 'inside') {
+      if (!BLOCKS[target.type] || !BLOCKS[target.type].isContainer) return false;
+      parentId = targetId;
+    } else if (targetLoc && targetLoc.parent) {
+      parentId = targetLoc.parent.id;
+    }
+    // 栏目组件只保留在顶层，避免嵌套后导航模型失效
+    if (type === 'chapter' && parentId !== null) return false;
+    if (parentId) {
+      const parent = findNode(parentId);
+      if (!parent || !BLOCKS[parent.type] || !BLOCKS[parent.type].isContainer) return false;
+      if (src && containsNode(src, parentId)) return false;
+    }
+    return true;
+  }
+
+  function computeLayerDrop(e) {
+    if (!dragState || ['layer', 'new', 'move'].indexOf(dragState.kind) === -1) return null;
+    const item = e.target.closest && e.target.closest('.layer-item');
+    if (!item || !layersPanel.contains(item)) return null;
+    const id = item.dataset.layerId;
+    const srcId = dragState.kind === 'new' ? null : dragState.id;
+    if (srcId && id === srcId) return null;
+
+    const type = dragState.kind === 'new'
+      ? dragState.type
+      : (findNode(srcId) || {}).type;
+    const r = item.getBoundingClientRect();
+    if (!r.height) return null;
+    const rel = (e.clientY - r.top) / r.height;
+    let mode = 'inside';
+    if (rel < 0.28) mode = 'before';
+    else if (rel > 0.72) mode = 'after';
+    if (!canAcceptLayerDrop(type, srcId, id, mode)) return null;
+    return { id, mode, item };
+  }
+
+  function applyLayerDrop(target) {
+    if (!target || !dragState) return;
+    const srcId = dragState.kind === 'new' ? null : dragState.id;
+    const type = dragState.kind === 'new' ? dragState.type : (findNode(srcId) || {}).type;
+    const targetLoc = findLocation(target.id);
+    if (!targetLoc || !canAcceptLayerDrop(type, srcId, target.id, target.mode)) return;
+
+    let parentId = null;
+    let index = 0;
+    if (target.mode === 'inside') {
+      parentId = target.id;
+      index = (findNode(target.id).children || []).length;
+    } else {
+      parentId = targetLoc.parent ? targetLoc.parent.id : null;
+      index = target.mode === 'before' ? targetLoc.index : targetLoc.index + 1;
+    }
+
+    let node;
+    if (dragState.kind === 'new') {
+      node = createNode(type);
+    } else {
+      node = findNode(srcId);
+      if (!node) return;
+      const loc = findLocation(srcId);
+      if (!loc) return;
+      const sameList = loc.list === targetLoc.list;
+      loc.list.splice(loc.index, 1);
+      if (sameList && loc.index < index) index--;
+    }
+
+    insertNode(node, parentId, index);
+    renderPage();
+    renderLayers();
+    select(node.id, false);
+    commit(true);
+    if (dragState.kind === 'new') toast(toastAddedName(type));
+  }
+
+  function bindLayerDragEvents() {
+    layersPanel.addEventListener('dragstart', e => {
+      if (state.preview) return;
+      const item = e.target.closest && e.target.closest('.layer-item');
+      if (!item) return;
+      const id = item.dataset.layerId;
+      dragState = { kind: 'layer', id };
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', id); } catch (err) {}
+      setTimeout(() => item.classList.add('is-dragging'), 0);
+    });
+
+    layersPanel.addEventListener('dragover', e => {
+      if (!dragState || ['layer', 'new', 'move'].indexOf(dragState.kind) === -1) return;
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = dragState.kind === 'new' ? 'copy' : 'move'; } catch (err) {}
+      clearLayerDropMarks();
+      lastLayerDrop = computeLayerDrop(e);
+      if (lastLayerDrop) lastLayerDrop.item.classList.add('drop-' + lastLayerDrop.mode);
+    });
+
+    layersPanel.addEventListener('dragleave', e => {
+      if (!e.relatedTarget || !layersPanel.contains(e.relatedTarget)) {
+        clearLayerDropMarks();
+        lastLayerDrop = null;
+      }
+    });
+
+    layersPanel.addEventListener('drop', e => {
+      if (!dragState || ['layer', 'new', 'move'].indexOf(dragState.kind) === -1) return;
+      e.preventDefault();
+      const target = lastLayerDrop || computeLayerDrop(e);
+      clearLayerDropMarks();
+      lastLayerDrop = null;
+      if (target) applyLayerDrop(target);
+      endDrag();
+    });
+
+    layersPanel.addEventListener('dragend', () => {
+      clearLayerDropMarks();
+      lastLayerDrop = null;
+      endDrag();
+    });
+  }
+
+  /* ============================================================
    *  导出 HTML
    * ============================================================ */
 
@@ -4664,41 +5354,43 @@
     const style = serializeStyle(node.style);
     const styleAttr = style ? ' style="' + escapeHTML(style) + '"' : '';
     const type = node.type;
+    const props = node.props || {};
     let tag = 'div';
-    let attrs = '';
+    let attrs = ' data-id="' + escapeHTML(node.id) + '" data-type="' + type + '"';
+    let classes = '';
     let content = '';
     let selfClose = false;
 
     switch (type) {
       case 'heading':
-        tag = 'h' + (node.props.level || 2);
-        content = textToHTML(node.props.text);
+        tag = 'h' + (props.level || 2);
+        content = textToHTML(props.text);
         break;
       case 'text':
         tag = 'p';
-        content = textToHTML(node.props.text);
+        content = textToHTML(props.text);
         break;
       case 'quote':
         tag = 'blockquote';
-        content = textToHTML(node.props.text);
+        content = textToHTML(props.text);
         break;
       case 'badge':
         tag = 'span';
-        content = textToHTML(node.props.text);
+        content = textToHTML(props.text);
         break;
       case 'button':
         tag = 'a';
-        attrs = ' href="' + escapeHTML(safeHref(node.props.href)) + '"';
-        content = textToHTML(node.props.text);
+        attrs += ' href="' + escapeHTML(safeHref(props.href)) + '"';
+        content = textToHTML(props.text);
         break;
       case 'image':
         tag = 'img';
-        attrs = ' src="' + escapeHTML(node.props.src || '') + '" alt="' + escapeHTML(node.props.alt || '') + '"';
+        attrs += ' src="' + escapeHTML(props.src || '') + '" alt="' + escapeHTML(props.alt || '') + '"';
         selfClose = true;
         break;
       case 'input':
         tag = 'input';
-        attrs = ' type="text" placeholder="' + escapeHTML(node.props.placeholder || '') + '"';
+        attrs += ' type="text" placeholder="' + escapeHTML(props.placeholder || '') + '"';
         selfClose = true;
         break;
       case 'divider':
@@ -4706,32 +5398,257 @@
         selfClose = true;
         break;
       case 'spacer':
-        tag = 'div';
         break;
       case 'list': {
         tag = 'ul';
-        const items = node.props.items || [];
+        const items = props.items || [];
         if (items.length) {
           content = '\n' + items.map(it => '  '.repeat(depth + 1) + '<li>' + escapeHTML(it) + '</li>').join('\n') + '\n' + pad;
         }
         break;
       }
+      case 'search':
+        classes += ' wc-search-bar';
+        content = '\n' +
+          pad + '  <input type="search" class="wc-search-input" placeholder="' + escapeHTML(props.placeholder || '搜索页面内容…') + '">\n' +
+          pad + '  <button type="button" class="wc-search-go">' + escapeHTML(props.buttonText || '搜索') + '</button>\n' +
+          pad + '  <span class="wc-search-count"></span>\n' + pad;
+        break;
+      case 'chapter':
+        classes += ' wc-chapter-page';
+        attrs += ' data-chapter-id="' + escapeHTML(node.id) + '" data-title="' + escapeHTML(props.title || '') + '" data-pinned="' + (props.pinned ? '1' : '0') + '"';
+        break;
       default:
-        tag = 'div';
+        break;
     }
 
     if (selfClose) {
-      return pad + '<' + tag + attrs + styleAttr + '>';
+      return pad + '<' + tag + attrs + (classes ? ' class="' + classes.trim() + '"' : '') + styleAttr + '>';
     }
 
+    const collapsible = (type === 'container' || type === 'row' || type === 'card') && props.collapsible;
+    if (collapsible) {
+      classes += ' wc-collapsible' + (props.collapsed ? ' wc-collapsed' : '');
+    }
+    attrs = (classes ? ' class="' + classes.trim() + '"' : '') + attrs;
+
+    let childHTML = '';
     if (node.children && node.children.length) {
-      content = '\n' + node.children.map(c => serializeNode(c, depth + 1)).join('\n') + '\n' + pad;
+      childHTML = '\n' + node.children.map(c => serializeNode(c, depth + 1)).join('\n') + '\n' + pad;
+    }
+
+    if (collapsible) {
+      const head = '\n' + pad + '  <button type="button" class="wc-collapse-head" data-collapse-toggle>' +
+        '<span>' + escapeHTML(props.collapseLabel || '展开 / 收起') + '</span>' +
+        '<span class="wc-collapse-chev">▾</span></button>';
+      const body = '\n' + pad + '  <div class="wc-collapse-body">' +
+        '<div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:' + escapeHTML(node.style.gap || '12px') + '">' +
+        (childHTML ? childHTML : '') + '\n' + pad + '  </div></div>\n' + pad;
+      content = head + body;
+    } else if (childHTML) {
+      content = childHTML;
     }
 
     if (!content) {
       return pad + '<' + tag + attrs + styleAttr + '></' + tag + '>';
     }
     return pad + '<' + tag + attrs + styleAttr + '>' + content + '</' + tag + '>';
+  }
+
+  function exportRuntimeCSS() {
+    return [
+      '    .wc-page.wc-book-sidebar { display:grid; grid-template-columns:minmax(150px,190px) minmax(0,1fr); gap:24px; align-items:start; }',
+      '    .wc-page.wc-book-sidebar > [data-type] { grid-column:2; min-width:0; }',
+      '    .wc-page.wc-book-sidebar > .wc-chapter-nav { grid-column:1; grid-row:1 / span 60; position:sticky; top:20px; }',
+      '    .wc-page.wc-book-top > .wc-chapter-nav { position:sticky; top:0; z-index:20; }',
+      '    .wc-chapter-nav { display:flex; flex-direction:column; gap:4px; padding:10px; border:1px solid #e2e8f0; background:rgba(255,255,255,.82); border-radius:12px; box-shadow:0 4px 18px rgba(15,23,42,.05); }',
+      '    .wc-page.wc-book-top > .wc-chapter-nav { flex-direction:row; flex-wrap:wrap; align-items:center; }',
+      '    .wc-nav-item { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 10px; border:1px solid transparent; border-radius:8px; color:#475569; font-size:13.5px; font-weight:500; cursor:pointer; user-select:none; transition:background .18s,color .18s,border-color .18s; }',
+      '    .wc-nav-item:hover { background:#f1f5f9; }',
+      '    .wc-nav-item.active { background:#111827; color:#fff; border-color:#111827; }',
+      '    .wc-nav-item.pinned .wc-nav-label::before { content:"★ "; color:#d3a400; }',
+      '    .wc-nav-item.active.pinned .wc-nav-label::before { color:#ffe27a; }',
+      '    .wc-nav-pin { border:none; background:transparent; color:inherit; opacity:.55; cursor:pointer; padding:0 2px; font-size:12px; line-height:1; }',
+      '    .wc-nav-pin:hover { opacity:1; }',
+      '    .wc-chapter-page.wc-inactive { display:none !important; }',
+      '    .wc-search-bar { display:flex; align-items:center; gap:8px; }',
+      '    .wc-search-input { min-width:0; flex:1; padding:9px 12px; border:1px solid #dbe1ec; border-radius:8px; font-family:inherit; font-size:14px; outline:none; background:#fff; color:#0f172a; }',
+      '    .wc-search-input:focus { border-color:#111827; }',
+      '    .wc-search-go { padding:9px 16px; border:1px solid #111827; border-radius:8px; background:#111827; color:#fff; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }',
+      '    .wc-search-go:hover { background:#000; }',
+      '    .wc-search-count { font-size:12px; color:#64748b; min-width:42px; }',
+      '    .wc-hit { background:#ffe600; color:#111; padding:0 2px; border-radius:2px; }',
+      '    .wc-collapse-head { display:flex; align-items:center; justify-content:space-between; width:100%; padding:8px 10px; border:1px solid #e2e8f0; background:#f8fafc; color:#334155; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; text-align:left; }',
+      '    .wc-collapse-chev { transition:transform .35s cubic-bezier(.4,0,.2,1); }',
+      '    .wc-collapsed > .wc-collapse-head .wc-collapse-chev { transform:rotate(-90deg); }',
+      '    .wc-collapse-body { display:grid; grid-template-rows:1fr; opacity:1; transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease; }',
+      '    .wc-collapse-body > .wc-collapse-inner { min-height:0; overflow:hidden; }',
+      '    .wc-collapsed > .wc-collapse-body { grid-template-rows:0fr; opacity:0; }',
+      '    @media (max-width:760px) { .wc-page.wc-book-sidebar { grid-template-columns:1fr; } .wc-page.wc-book-sidebar > .wc-chapter-nav { position:static; grid-row:auto; grid-column:1; flex-direction:row; flex-wrap:wrap; } .wc-page.wc-book-sidebar > [data-type] { grid-column:1; } }'
+    ].join('\n');
+  }
+
+  function exportRuntimeJS() {
+    return [
+      '(function () {',
+      "  var root = document.querySelector('.wc-page') || document.body;",
+      "  var KEY = 'webcraft-book-' + (document.title || 'page').replace(/[^\\w\\u4e00-\\u9fa5]/g, '_');",
+      '  var saved = {};',
+      "  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }",
+      '  function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }',
+      "  var chapters = Array.prototype.slice.call(root.querySelectorAll('[data-chapter-id]'));",
+      "  var nav = document.createElement('div'); nav.className = 'wc-chapter-nav';",
+      '  function pinned(ch) {',
+      '    var v = saved.pins && saved.pins[ch.dataset.chapterId];',
+      "    return v == null ? ch.dataset.pinned === '1' : !!v;",
+      '  }',
+      '  function ordered() {',
+      '    var order = saved.order || [];',
+      '    return chapters.slice().sort(function (a, b) {',
+      '      var pa = pinned(a) ? 1 : 0, pb = pinned(b) ? 1 : 0;',
+      '      if (pa !== pb) return pb - pa;',
+      '      var ia = order.indexOf(a.dataset.chapterId), ib = order.indexOf(b.dataset.chapterId);',
+      '      if (ia < 0) ia = chapters.indexOf(a);',
+      '      if (ib < 0) ib = chapters.indexOf(b);',
+      '      return ia - ib;',
+      '    });',
+      '  }',
+      '  var activeId = saved.active && chapters.some(function (c) { return c.dataset.chapterId === saved.active; }) ? saved.active : (chapters.length ? chapters[0].dataset.chapterId : null);',
+      '  function renderNav() {',
+      "    nav.innerHTML = '';",
+      '    ordered().forEach(function (ch) {',
+      '      var id = ch.dataset.chapterId;',
+      "      var item = document.createElement('div');",
+      "      item.className = 'wc-nav-item' + (id === activeId ? ' active' : '') + (pinned(ch) ? ' pinned' : '');",
+      '      item.dataset.navId = id;',
+      '      item.draggable = true;',
+      "      var label = document.createElement('span'); label.className = 'wc-nav-label'; label.textContent = ch.dataset.title || '栏目';",
+      "      var pin = document.createElement('button'); pin.type = 'button'; pin.className = 'wc-nav-pin'; pin.dataset.pin = id;",
+      "      pin.textContent = pinned(ch) ? '★' : '☆'; pin.title = pinned(ch) ? '取消置顶' : '置顶栏目';",
+      '      item.appendChild(label); item.appendChild(pin); nav.appendChild(item);',
+      '    });',
+      '  }',
+      '  function activate(id, scroll) {',
+      '    if (!id) return;',
+      '    activeId = id; saved.active = id; save();',
+      '    chapters.forEach(function (ch) { ch.classList.toggle("wc-inactive", ch.dataset.chapterId !== id); });',
+      '    renderNav();',
+      "    if (scroll) { var el = root.querySelector('[data-chapter-id=\"' + id + '\"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }",
+      '  }',
+      '  if (chapters.length) {',
+      '    root.insertBefore(nav, root.firstChild);',
+      '    renderNav();',
+      '    activate(activeId, false);',
+      '  }',
+      "  nav.addEventListener('click', function (e) {",
+      "    var pin = e.target.closest('[data-pin]');",
+      '    if (pin) {',
+      "      var ch = chapters.filter(function (c) { return c.dataset.chapterId === pin.dataset.pin; })[0];",
+      '      if (!ch) return;',
+      '      saved.pins = saved.pins || {};',
+      '      saved.pins[pin.dataset.pin] = !pinned(ch);',
+      '      save(); renderNav(); return;',
+      '    }',
+      "    var item = e.target.closest('[data-nav-id]');",
+      '    if (item) activate(item.dataset.navId, true);',
+      '  });',
+      '  var dragged = null;',
+      "  nav.addEventListener('dragstart', function (e) {",
+      "    var item = e.target.closest('[data-nav-id]'); if (!item) return;",
+      "    dragged = item.dataset.navId; e.dataTransfer.effectAllowed = 'move';",
+      "    try { e.dataTransfer.setData('text/plain', dragged); } catch (err) {}",
+      '  });',
+      "  nav.addEventListener('dragover', function (e) {",
+      "    if (!dragged || !e.target.closest('[data-nav-id]')) return;",
+      '    e.preventDefault();',
+      '  });',
+      "  nav.addEventListener('drop', function (e) {",
+      "    var item = e.target.closest('[data-nav-id]'); if (!item || !dragged) return;",
+      '    e.preventDefault();',
+      '    var ids = ordered().map(function (c) { return c.dataset.chapterId; });',
+      '    var from = ids.indexOf(dragged), to = ids.indexOf(item.dataset.navId);',
+      '    if (from >= 0 && to >= 0 && from !== to) {',
+      '      ids.splice(from, 1); ids.splice(to, 0, dragged);',
+      '      saved.order = ids; save(); renderNav();',
+      '    }',
+      '    dragged = null;',
+      '  });',
+      "  nav.addEventListener('dragend', function () { dragged = null; });",
+      '  function clearMarks() {',
+      "    Array.prototype.slice.call(root.querySelectorAll('mark.wc-hit')).forEach(function (m) {",
+      '      var p = m.parentNode; if (!p) return;',
+      '      p.replaceChild(document.createTextNode(m.textContent), m); p.normalize();',
+      '    });',
+      '  }',
+      '  function highlight(scope, q) {',
+      '    var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {',
+      '      acceptNode: function (n) {',
+      '        if (!n.nodeValue || n.nodeValue.toLowerCase().indexOf(q) < 0) return NodeFilter.FILTER_REJECT;',
+      '        var p = n.parentElement;',
+      "        if (p && p.closest('.wc-chapter-nav, .wc-search-bar, .wc-collapse-head')) return NodeFilter.FILTER_REJECT;",
+      '        return NodeFilter.FILTER_ACCEPT;',
+      '      }',
+      '    });',
+      '    var nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);',
+      '    var count = 0;',
+      '    nodes.forEach(function (node) {',
+      '      var text = node.nodeValue, frag = document.createDocumentFragment(), pos = 0, i;',
+      '      while ((i = text.toLowerCase().indexOf(q, pos)) !== -1) {',
+      '        if (i > pos) frag.appendChild(document.createTextNode(text.slice(pos, i)));',
+      "        var m = document.createElement('mark'); m.className = 'wc-hit';",
+      '        m.textContent = text.slice(i, i + q.length); frag.appendChild(m);',
+      '        pos = i + q.length; count++;',
+      '      }',
+      '      if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));',
+      '      node.parentNode.replaceChild(frag, node);',
+      '    });',
+      '    return count;',
+      '  }',
+      '  function doSearch(value) {',
+      "    var q = String(value == null ? '' : value).trim().toLowerCase();",
+      '    clearMarks();',
+      '    var scopes = chapters.length ? chapters : [root], target = null;',
+      '    scopes.forEach(function (s) {',
+      '      if (!target && s.textContent.toLowerCase().indexOf(q) !== -1) target = s;',
+      '    });',
+      "    var countEl = root.querySelector('.wc-search-count');",
+      "    if (!q || !target) { if (countEl) countEl.textContent = q ? '0' : ''; return; }",
+      '    if (target.dataset.chapterId && target.dataset.chapterId !== activeId) activate(target.dataset.chapterId, false);',
+      '    var n = highlight(target, q);',
+      "    if (countEl) countEl.textContent = n + ' 处';",
+      "    target.scrollIntoView({ behavior: 'smooth', block: 'center' });",
+      '  }',
+      "  root.addEventListener('click', function (e) {",
+      "    var go = e.target.closest('.wc-search-go');",
+      '    if (go) {',
+      "      var bar = go.closest('.wc-search-bar');",
+      "      var input = bar && bar.querySelector('.wc-search-input');",
+      "      doSearch(input ? input.value : ''); return;",
+      '    }',
+      "    var head = e.target.closest('[data-collapse-toggle]');",
+      '    if (head) {',
+      "      var host = head.closest('[data-id]');",
+      '      if (!host) return;',
+      "      var next = !host.classList.contains('wc-collapsed');",
+      "      host.classList.toggle('wc-collapsed', next);",
+      '      saved.collapsed = saved.collapsed || {};',
+      '      saved.collapsed[host.dataset.id] = next;',
+      '      save();',
+      '    }',
+      '  });',
+      "  root.addEventListener('keydown', function (e) {",
+      "    if (e.key !== 'Enter') return;",
+      "    var input = e.target.closest('.wc-search-input');",
+      '    if (input) { e.preventDefault(); doSearch(input.value); }',
+      '  });',
+      '  if (saved.collapsed) {',
+      '    Object.keys(saved.collapsed).forEach(function (id) {',
+      "      var host = root.querySelector('[data-id=\"' + id + '\"]');",
+      '      if (host) host.classList.toggle("wc-collapsed", !!saved.collapsed[id]);',
+      '    });',
+      '  }',
+      '})();'
+    ].join('\n');
   }
 
   function exportHTML() {
@@ -4749,6 +5666,8 @@
       'box-sizing:border-box'
     ].join(';');
     const inner = state.tree.map(n => serializeNode(n, 2)).join('\n');
+    const hasChapters = state.tree.some(n => n.type === 'chapter');
+    const bookClass = hasChapters ? (state.book.layout === 'top' ? ' wc-book-top' : ' wc-book-sidebar') : '';
 
     return '<!DOCTYPE html>\n' +
       '<html lang="zh-CN">\n' +
@@ -4761,12 +5680,14 @@
       '    body { ' + bodyStyle + '; }\n' +
       '    a { text-decoration: none; }\n' +
       '    img { max-width: 100%; }\n' +
+      exportRuntimeCSS() + '\n' +
       '  </style>\n' +
       '</head>\n' +
       '<body>\n' +
-      '  <main style="' + escapeHTML(pageStyle) + '">\n' +
+      '  <main class="wc-page' + bookClass + '" style="' + escapeHTML(pageStyle) + '">\n' +
       (inner ? inner + '\n' : '') +
       '  </main>\n' +
+      '  <script>\n' + exportRuntimeJS() + '\n  <\/script>\n' +
       '</body>\n' +
       '</html>';
   }
@@ -4846,7 +5767,7 @@
   }
 
   function downloadJSON() {
-    const data = { version: 1, page: state.page, tree: state.tree };
+    const data = { version: 2, page: state.page, book: state.book, tree: state.tree };
     downloadFile(safeName() + '.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
     toast(tBoth('toastJsonDownloaded'));
   }
@@ -4857,7 +5778,7 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ page: state.page, tree: state.tree }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ page: state.page, book: state.book, tree: state.tree }));
     } catch (e) {}
   }
 
@@ -4868,6 +5789,7 @@
       const data = JSON.parse(raw);
       if (!data || !Array.isArray(data.tree)) return false;
       state.page = Object.assign({}, defaultPage(), data.page || {});
+      state.book = normalizeBook(data.book);
       state.tree = normalizeTree(data.tree);
       return true;
     } catch (e) {
@@ -4918,6 +5840,7 @@
         if (!x.isContentEditable) x.setAttribute('draggable', 'true');
       });
     }
+    $$('[data-search-input]', pageEl).forEach(input => { input.readOnly = !on; });
     applyPageStyle();
     updateOverlay();
     updateHover(null);
@@ -4986,8 +5909,49 @@
       b.addEventListener('click', () => setTab(b.dataset.tab));
     });
 
+    // 图层面板：拖动排序 / 移入容器
+    bindLayerDragEvents();
+
     // 画布：选中
     pageEl.addEventListener('click', e => {
+      const searchGo = e.target.closest('[data-search-go]');
+      if (searchGo) {
+        e.preventDefault();
+        e.stopPropagation();
+        const bar = searchGo.closest('[data-type="search"]');
+        const input = bar && $('[data-search-input]', bar);
+        runSearch(input ? input.value : '');
+        return;
+      }
+      const collapseHead = e.target.closest('[data-collapse-toggle]');
+      if (collapseHead) {
+        e.preventDefault();
+        e.stopPropagation();
+        const host = collapseHead.closest('[data-id]');
+        const node = host && findNode(host.dataset.id);
+        if (node) toggleCollapse(node);
+        return;
+      }
+      const navPin = e.target.closest('[data-nav-pin]');
+      if (navPin) {
+        e.preventDefault();
+        e.stopPropagation();
+        const node = findNode(navPin.dataset.navPin);
+        if (node) {
+          node.props.pinned = !node.props.pinned;
+          renderPage();
+          updateOverlay();
+          commit();
+        }
+        return;
+      }
+      const navItem = e.target.closest('[data-nav-id]');
+      if (navItem) {
+        e.preventDefault();
+        e.stopPropagation();
+        activateChapter(navItem.dataset.navId);
+        return;
+      }
       if (state.preview) return;
       const target = e.target.closest('[data-id]');
       if (!target || !pageEl.contains(target)) {
@@ -4997,6 +5961,43 @@
       if (target.isContentEditable) return;
       e.preventDefault();
       select(target.dataset.id);
+    });
+
+    // 搜索框回车
+    pageEl.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const input = e.target.closest && e.target.closest('[data-search-input]');
+      if (!input) return;
+      e.preventDefault();
+      runSearch(input.value);
+    });
+
+    // 栏目拖拽排序（编辑器内，与导出页面逻辑一致）
+    pageEl.addEventListener('dragstart', e => {
+      const navItem = e.target.closest && e.target.closest('[data-nav-id]');
+      if (!navItem) return;
+      e.stopPropagation();
+      dragState = { kind: 'chapter', id: navItem.dataset.navId };
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', navItem.dataset.navId); } catch (err) {}
+      setTimeout(() => navItem.classList.add('is-dragging'), 0);
+    });
+    pageEl.addEventListener('dragover', e => {
+      if (!dragState || dragState.kind !== 'chapter') return;
+      const navItem = e.target.closest && e.target.closest('[data-nav-id]');
+      if (!navItem) return;
+      e.preventDefault();
+      $$('.wc-nav-item.drag-over', pageEl).forEach(x => x.classList.remove('drag-over'));
+      navItem.classList.add('drag-over');
+    });
+    pageEl.addEventListener('drop', e => {
+      if (!dragState || dragState.kind !== 'chapter') return;
+      const navItem = e.target.closest && e.target.closest('[data-nav-id]');
+      if (!navItem) return;
+      e.preventDefault();
+      e.stopPropagation();
+      reorderChapter(dragState.id, navItem.dataset.navId);
+      endDrag();
     });
 
     // 画布：阻止输入框聚焦
@@ -5050,7 +6051,7 @@
 
     // 画布：拖拽经过
     canvasScrollEl.addEventListener('dragover', e => {
-      if (state.preview || !dragState) return;
+      if (state.preview || !dragState || dragState.kind === 'chapter') return;
       e.preventDefault();
       if (e.dataTransfer) {
         try { e.dataTransfer.dropEffect = dragState.kind === 'move' ? 'move' : 'copy'; } catch (err) {}
@@ -5070,7 +6071,7 @@
     });
 
     canvasScrollEl.addEventListener('drop', e => {
-      if (state.preview || !dragState) return;
+      if (state.preview || !dragState || dragState.kind === 'chapter') return;
       e.preventDefault();
       const target = lastDropTarget || computeDropTarget(e.clientX, e.clientY);
       const wasNew = dragState.kind === 'new';
@@ -5096,6 +6097,7 @@
           const data = JSON.parse(String(reader.result));
           if (!data || !Array.isArray(data.tree)) throw new Error('invalid');
           state.page = Object.assign({}, defaultPage(), data.page || {});
+          state.book = normalizeBook(data.book);
           state.tree = normalizeTree(data.tree);
           state.selectedId = null;
           docTitleInput.value = state.page.title || '';
