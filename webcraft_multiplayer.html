@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WebCraft // 可视化网页编辑器</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFT0lEQVR42u2ZXYhVVRTHf+feK9nM6PThjGCKWmOZZr0ZVKPUSxAoGgyUgeCDZlQEaR8TFWYP5oyTFRX1kEFRIUYJWUbSdyESRKVN1FQ09kFhJZVUM6PcXv4bFptz7pxz7jlTxF5wOTNn77PWXv/932uvtTcECRIkSJAgQYIECRIkSJAgQXJIBNT0qxasu6LnxcBK2YpibEf/pvNp3uV1PgJmAUeAOnCGsRH9F2beyWpgC7DMG3wzUtNzt5zfBUySbseMacBaoLNg8FM575x8RgN0v02eA3nELaV10vmjmf2qfjXgdbVvLsBmJufdAJ/QAI4ADwOj+n9jEwNys9sF/CJ913jOA9yrtjHgoYkCwDr/iAZwDLhc79YYJqzLOaiq7OyVnudinF8KHNevDmyfCAAiY2CrDP8FLNe7k/S8Xm0ngFUZB+YcvE46DgPTDfAVYArwhVkadeCBiQDAKb9LRo8DV3lt7nmH+vxtAKploP6v+n5FzOw/qLa3gDv190DZADjFNxmKr00w6v6/T/3+AC4dZ4CRof6r+u6pGOcvE/CjwHzgWvXdViYAtZj1fXMDgzZOPK7+PwOLPZrHUd8tn2+BDrHCUn/Qc/jWsgFwCq80Ef6eFMbsjO7Udz8AC2NAcNSfBxxV356Y2d+uto+BFuneWCYANUO7YzJ0v2mLUgTNCJhsIvpXwBwPBPd8TX2eTqD+mCbhEmNjQ1kAOEWLzV68w9umsuzpbcB7ZgY7PTs3mqjfaahfBVqBQ2rv83acUgBwqC8AvpeBF8xajHImNh3Ah9L3vlnj84Hf9X5lzOxvU9shUb+qlBjForQARGkmzxmdAwxJ+T7RODLO5AV1FvCZ9D6qd+80iPpLRftRYIlpr5XJgA7RtA7sB9q9mWyWWV3Ai0A3sF52hlXYJFF/wNORBQA34+0K5i2NBnmKEow68IlZqxWKryDPBv6UreUxs9/nUd8uvywAOH27vBQ9VgbU6WBMtC4KgElaUh/I1mNm8M5WNzASQ30/SI+3DVa9HOYnxbZEOaDtZpUXbYveXVwtMagEp2Lo3yL2NXIsDQCOtbPNgcqa8QbYr45fAosK3lvdbFyhdHYEuKgB9T9VHIiL3GkAcN+9rD670/jTBrxiAtPCgkBwszFTGWEd6I2h/hIBM5ZA/bQAuG/WG+rPTLuTtZiCZNismVqTZwj2BGePV+K6qH8wIepnAcA5eJapKlenjWfu41aTmn4DnNtEQKx5Cc2wqfErRme/ifqt4yRdTuctMQD4VeXzWcduQdgnJV8D5+QAwQ20R3pGTWlc9Y6901Df1+tXgy5o32AOTGbkSeJsDv+GKWTmZQDB9TnPVHkbvGKqCpxsEq/+lMstCYBIE/Wb3l/dzFbuQJgKvG12h64USh3ibcBH3tlercGW2Jay3vCXwIAB9E29e7aIAF4xGeK7UjwEnNkABHt2uNMkVlONc3mpnwSAOxO83RyoTPfuEJoG4TRT0n7eIFN0g3PndUe1DOyFiZ/wDGSkqr8ENgFzdUjrV5WFJjGnqkBylJ2dUKSsMEfWPQnU74spc6OMANxmYsBL+vvJso7HnJOnK2Wuq7Sd60XgRSbobU5IUPJS3weg1yQ6deA7MbVS1jVZ1ZTMB8xy6DJ3dYPmLs9GfLf2LfW35pwtH4AxPZeVUMAlgjDNgDCkHH+vOfaa4t3iuu+2mHJ7cs7ZsvcPJ7wjuwm5H7Qg7PcuRw8bRlS85wL1GQEuLCC77DUsbC+T+uOBsEPV2x7g/AZH3zN0Lnh3k1R1+i4Q67oLPrgJEiRIkCBBggQJEiRIkCBB/s/yDw7AcHsJDT30AAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFT0lEQVR42u2ZXYhVVRTHf+feK9nM6PThjGCKWmOZZr0ZVKPUSxAoGgyUgeCDZlQEaR8TFWYP5oyTFRX1kEFRIUYJWUbSdyESRKVN1FQ09kFhJZVUM6PcXv4bFptz7pxz7jlTxF5wOTNn77PWXv/932uvtTcECRIkSJAgQYIECRIkSJAgQXJIBNT0qxasu6LnxcBK2YpibEf/pvNp3uV1PgJmAUeAOnCGsRH9F2beyWpgC7DMG3wzUtNzt5zfBUySbseMacBaoLNg8FM575x8RgN0v02eA3nELaV10vmjmf2qfjXgdbVvLsBmJufdAJ/QAI4ADwOj+n9jEwNys9sF/CJ913jOA9yrtjHgoYkCwDr/iAZwDLhc79YYJqzLOaiq7OyVnudinF8KHNevDmyfCAAiY2CrDP8FLNe7k/S8Xm0ngFUZB+YcvE46DgPTDfAVYArwhVkadeCBiQDAKb9LRo8DV3lt7nmH+vxtAKploP6v+n5FzOw/qLa3gDv190DZADjFNxmKr00w6v6/T/3+AC4dZ4CRof6r+u6pGOcvE/CjwHzgWvXdViYAtZj1fXMDgzZOPK7+PwOLPZrHUd8tn2+BDrHCUn/Qc/jWsgFwCq80Ef6eFMbsjO7Udz8AC2NAcNSfBxxV356Y2d+uto+BFuneWCYANUO7YzJ0v2mLUgTNCJhsIvpXwBwPBPd8TX2eTqD+mCbhEmNjQ1kAOEWLzV68w9umsuzpbcB7ZgY7PTs3mqjfaahfBVqBQ2rv83acUgBwqC8AvpeBF8xajHImNh3Ah9L3vlnj84Hf9X5lzOxvU9shUb+qlBjForQARGkmzxmdAwxJ+T7RODLO5AV1FvCZ9D6qd+80iPpLRftRYIlpr5XJgA7RtA7sB9q9mWyWWV3Ai0A3sF52hlXYJFF/wNORBQA34+0K5i2NBnmKEow68IlZqxWKryDPBv6UreUxs9/nUd8uvywAOH27vBQ9VgbU6WBMtC4KgElaUh/I1mNm8M5WNzASQ30/SI+3DVa9HOYnxbZEOaDtZpUXbYveXVwtMagEp2Lo3yL2NXIsDQCOtbPNgcqa8QbYr45fAosK3lvdbFyhdHYEuKgB9T9VHIiL3GkAcN+9rD670/jTBrxiAtPCgkBwszFTGWEd6I2h/hIBM5ZA/bQAuG/WG+rPTLuTtZiCZNismVqTZwj2BGePV+K6qH8wIepnAcA5eJapKlenjWfu41aTmn4DnNtEQKx5Cc2wqfErRme/ifqt4yRdTuctMQD4VeXzWcduQdgnJV8D5+QAwQ20R3pGTWlc9Y6901Df1+tXgy5o32AOTGbkSeJsDv+GKWTmZQDB9TnPVHkbvGKqCpxsEq/+lMstCYBIE/Wb3l/dzFbuQJgKvG12h64USh3ibcBH3tlercGW2Jay3vCXwIAB9E29e7aIAF4xGeK7UjwEnNkABHt2uNMkVlONc3mpnwSAOxO83RyoTPfuEJoG4TRT0n7eIFN0g3PndUe1DOyFiZ/wDGSkqr8ENgFzdUjrV5WFJjGnqkBylJ2dUKSsMEfWPQnU74spc6OMANxmYsBL+vvJso7HnJOnK2Wuq7Sd60XgRSbobU5IUPJS3weg1yQ6deA7MbVS1jVZ1ZTMB8xy6DJ3dYPmLs9GfLf2LfW35pwtH4AxPZeVUMAlgjDNgDCkHH+vOfaa4t3iuu+2mHJ7cs7ZsvcPJ7wjuwm5H7Qg7PcuRw8bRlS85wL1GQEuLCC77DUsbC+T+uOBsEPV2x7g/AZH3zN0Lnh3k1R1+i4Q67oLPrgJEiRIkCBBggQJEiRIkCBB/s/yDw7AcHsJDT30AAAAAElFTkSuQmCC">
 <style>
   :root {
     --bg: #000000;
@@ -547,6 +549,11 @@
   }
   .layer-icon { color: var(--dim); display: flex; }
   .layer-item.active .layer-icon { color: var(--accent); }
+  @keyframes layerFocusPulse {
+    0% { box-shadow: inset 0 0 0 1px var(--accent); }
+    100% { box-shadow: inset 0 0 0 1px transparent; }
+  }
+  .layer-item.layer-focus { animation: layerFocusPulse 1.1s ease-out; }
   .layer-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .layer-item .mini-btn {
     opacity: 0;
@@ -2748,6 +2755,22 @@
     return base + '?room=' + code;
   }
 
+  function roomUrl(code) {
+    const base = location.pathname || './';
+    return code ? base + '?room=' + code : base;
+  }
+
+  // 以 URL 为单一真相：创建/加入跳转到多人链接，退出回到单人链接
+  // 注意：文件内存在同名局部变量 history（撤销栈），必须用 window.history
+  function setUrlRoom(code, replace) {
+    const url = roomUrl(code);
+    if (location.pathname + location.search === url) return;
+    try {
+      if (replace) window.history.replaceState(null, '', url);
+      else window.history.pushState(null, '', url);
+    } catch (e) {}
+  }
+
   function loadMqtt() {
     if (window.mqtt) return Promise.resolve(window.mqtt);
     if (mqttLoadPromise) return mqttLoadPromise;
@@ -2944,7 +2967,8 @@
       rev: collab.rev,
       ts: Date.now(),
       page: state.page,
-      book: state.book,
+      // 仅同步页面数据，activeId（当前浏览栏目）属于各人本地视图，不同步
+      book: { layout: state.book.layout },
       tree: state.tree
     });
   }
@@ -2955,24 +2979,92 @@
     collab.broadcastTimer = setTimeout(broadcastState, 280);
   }
 
-  function applyRemoteState(data) {
-    if (!data || !data.page || !Array.isArray(data.tree)) return;
-    if (isTyping() || dragState) {
-      clearTimeout(collab.applyTimer);
-      collab.applyTimer = setTimeout(() => applyRemoteState(data), 500);
+  // 结构签名：用于判断远端改动是否只涉及内容/样式，无需重建画布 DOM
+  function treeSignature(nodes) {
+    if (!Array.isArray(nodes)) return '';
+    return nodes.map(n => n.id + ':' + n.type + '[' + treeSignature(n.children) + ']').join(',');
+  }
+
+  function patchNodeDom(node) {
+    updateNodeDom(node);
+    if (node.children && node.children.length) node.children.forEach(patchNodeDom);
+  }
+
+  function patchChapterNav() {
+    const chapters = sortedChapters();
+    const oldNav = pageEl.querySelector('.wc-chapter-nav');
+    if (!chapters.length) {
+      if (oldNav) oldNav.remove();
       return;
     }
+    const nav = buildChapterNav(chapters);
+    if (oldNav) oldNav.replaceWith(nav);
+    else pageEl.insertBefore(nav, pageEl.firstChild);
+  }
+
+  function applyRemoteState(data) {
+    if (!data || !data.page || !Array.isArray(data.tree)) return;
+    // 拖拽过程中延后应用，避免破坏正在进行的拖拽
+    if (dragState) {
+      clearTimeout(collab.applyTimer);
+      collab.applyTimer = setTimeout(() => applyRemoteState(data), 300);
+      return;
+    }
+
+    const prevSig = treeSignature(state.tree);
+    const prevActiveId = state.book.activeId;
+    const prevSelectedId = state.selectedId;
+    const canvasScroll = canvasScrollEl.scrollTop;
+    const propsScroll = propsPanel.scrollTop;
+    const layersScroll = layersPanel.scrollTop;
+    const focusInProps = !!(document.activeElement && propsPanel.contains(document.activeElement));
+    const focusCanvasId = (document.activeElement && document.activeElement.isContentEditable && document.activeElement.dataset)
+      ? document.activeElement.dataset.id : null;
+
     state.page = Object.assign({}, defaultPage(), data.page);
     state.book = normalizeBook(data.book);
     state.tree = normalizeTree(data.tree);
-    if (state.selectedId && !findNode(state.selectedId)) state.selectedId = null;
-    docTitleInput.value = state.page.title || '';
+    // 视图状态（当前栏目、选中项、滚动与焦点）保持本地独立，不被他人覆盖
+    state.book.activeId = (prevActiveId && findNode(prevActiveId)) ? prevActiveId : null;
+    state.selectedId = (prevSelectedId && findNode(prevSelectedId)) ? prevSelectedId : null;
+
+    const sameStructure = prevSig === treeSignature(state.tree);
     collab.applyingRemote = true;
-    renderAll();
+    if (sameStructure) {
+      // 仅内容/样式变化：就地补丁更新，不重建画布 DOM，保留输入焦点与光标
+      applyPageStyle();
+      state.tree.forEach(patchNodeDom);
+      patchChapterNav();
+      renderLayers();
+      if (!focusInProps) renderProps();
+      updateOverlay();
+      updateHover(null);
+    } else {
+      renderAll();
+      if (focusCanvasId) {
+        const target = pageEl.querySelector('[data-id="' + focusCanvasId + '"]');
+        if (target && target.isContentEditable) {
+          try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+        }
+      }
+      updateOverlay();
+      updateHover(null);
+    }
     collab.applyingRemote = false;
-    history = [snapshot()];
-    hIndex = 0;
-    updateUndoButtons();
+
+    canvasScrollEl.scrollTop = canvasScroll;
+    propsPanel.scrollTop = propsScroll;
+    layersPanel.scrollTop = layersScroll;
+    if (document.activeElement !== docTitleInput) docTitleInput.value = state.page.title || '';
+    // 保留本地撤销栈，仅追加同步后的新快照
+    const snap = snapshot();
+    if (history[hIndex] !== snap) {
+      history = history.slice(0, hIndex + 1);
+      history.push(snap);
+      if (history.length > 80) history.shift();
+      hIndex = history.length - 1;
+      updateUndoButtons();
+    }
     saveState();
     renderRemoteCursors();
   }
@@ -3075,7 +3167,8 @@
     loadMqtt().then(() => {
       const code = genRoomCode();
       startSession(code, true);
-      try { history.replaceState(null, '', location.pathname + '?room=' + code); } catch (e) {}
+      // 创建房间跳转到对应多人链接，便于分享与回退
+      setUrlRoom(code, false);
       renderCollab();
       toast(tBoth('collabCreatedToast').replace(/\{code\}/g, code));
     }).catch(() => {
@@ -3083,7 +3176,7 @@
     });
   }
 
-  function joinRoom(code, silent) {
+  function joinRoom(code, silent, fromUrl) {
     code = String(code || '').toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(code)) {
       showCollabError(tBoth('collabInvalidCode'));
@@ -3096,7 +3189,8 @@
     if (!silent) showCollabError(t('collabLoading'));
     loadMqtt().then(() => {
       startSession(code, false);
-      try { history.replaceState(null, '', location.pathname + '?room=' + code); } catch (e) {}
+      // 从链接自动进入用 replace，手动加入用 push
+      setUrlRoom(code, !!fromUrl);
       renderCollab();
       toast(tBoth('collabJoinedToast').replace(/\{code\}/g, code));
     }).catch(() => {
@@ -3105,8 +3199,12 @@
     });
   }
 
-  function leaveRoom() {
-    if (!collab.active) return;
+  // 彻底退出多人模式：断开连接、清空同步状态、回到单人模式链接
+  function leaveRoom(silent) {
+    if (!collab.active) {
+      setUrlRoom('', true);
+      return;
+    }
     publish({ t: 'leave', from: collab.myId });
     const client = collab.client;
     stopHeartbeat();
@@ -3116,16 +3214,20 @@
     collab.active = false;
     collab.client = null;
     collab.code = '';
+    collab.isHost = false;
     collab.peers = {};
     collab.cursors = {};
     collab.status = 'idle';
     collab.synced = false;
+    collab.rev = 0;
+    collab.pendingCode = '';
     setTimeout(() => { if (client) { try { client.end(true); } catch (e) {} } }, 60);
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    // 回到单人模式链接，避免刷新/分享时重新进入房间
+    setUrlRoom('', true);
     updateCollabUI();
     renderCollab();
     renderRemoteCursors();
-    toast(tBoth('collabLeftToast'));
+    if (!silent) toast(tBoth('collabLeftToast'));
   }
 
   function renderRemoteCursors() {
@@ -3319,7 +3421,22 @@
     if (!/^[A-Z0-9]{6}$/.test(room)) return;
     collab.pendingCode = room;
     collab.name = defaultNickname();
-    joinRoom(room, true);
+    joinRoom(room, true, true);
+  }
+
+  // 浏览器前进/后退与 URL 同步：单人链接不处于房间，多人链接自动进入
+  function syncRoomFromUrl() {
+    let room = '';
+    try { room = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); } catch (e) {}
+    if (/^[A-Z0-9]{6}$/.test(room)) {
+      if (!collab.active || collab.code !== room) {
+        if (collab.active) leaveRoom(true);
+        collab.pendingCode = room;
+        joinRoom(room, true, true);
+      }
+    } else if (collab.active) {
+      leaveRoom(true);
+    }
   }
 
   /* ============================================================
@@ -4126,7 +4243,8 @@
     dropLine.style.display = 'none';
   }
 
-  function select(id, shouldScroll) {
+  function select(id, shouldScroll, opts) {
+    opts = opts || {};
     const changed = state.selectedId !== id;
     state.selectedId = id;
     updateOverlay();
@@ -4138,6 +4256,7 @@
         if (target) target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
     }
+    if (id && !opts.fromLayer && !collab.applyingRemote) focusLayerRow(id);
     if (collab.active && collab.synced) {
       publish({ t: 'cursor', from: collab.myId, name: collab.name, color: collab.color, id: state.selectedId || null });
     }
@@ -4936,7 +5055,7 @@
           deleteNode(n.id);
         });
         item.appendChild(del);
-        item.addEventListener('click', () => select(n.id, true));
+        item.addEventListener('click', () => select(n.id, true, { fromLayer: true }));
         list.appendChild(item);
         if (n.children && n.children.length) build(n.children, depth + 1);
       });
@@ -4950,6 +5069,19 @@
     $$('.layer-item', layersPanel).forEach(item => {
       item.classList.toggle('active', item.dataset.layerId === state.selectedId);
     });
+  }
+
+  // 点击画布组件时，聚焦并滚动到对应图层行（与点击图层聚焦画布双向对应）
+  function focusLayerRow(id) {
+    if (!id || !layersPanel) return;
+    const item = layersPanel.querySelector('[data-layer-id="' + id + '"]');
+    if (!item) return;
+    if (layersPanel.classList.contains('hidden')) setTab('layers');
+    try { item.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    catch (e) { item.scrollIntoView({ block: 'nearest' }); }
+    item.classList.remove('layer-focus');
+    void item.offsetWidth;
+    item.classList.add('layer-focus');
   }
 
   function updateLayerLabel(node) {
@@ -6325,6 +6457,8 @@
       });
       ro.observe(pageEl);
     }
+
+    window.addEventListener('popstate', syncRoomFromUrl);
 
     window.addEventListener('beforeunload', () => {
       if (collab.active) publish({ t: 'leave', from: collab.myId });

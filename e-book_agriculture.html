@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>e-book/agriculture</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0;background:#f3f7ef;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;-webkit-font-smoothing:antialiased; }
+    a { text-decoration: none; }
+    img { max-width: 100%; }
+    .wc-page.wc-book-sidebar { display:grid; grid-template-columns:minmax(150px,190px) minmax(0,1fr); gap:24px; align-items:start; }
+    .wc-page.wc-book-sidebar > [data-type] { grid-column:2; min-width:0; }
+    .wc-page.wc-book-sidebar > .wc-chapter-nav { grid-column:1; grid-row:1 / span 60; position:sticky; top:20px; }
+    .wc-page.wc-book-top > .wc-chapter-nav { position:sticky; top:0; z-index:20; }
+    .wc-chapter-nav { display:flex; flex-direction:column; gap:4px; padding:10px; border:1px solid #e2e8f0; background:rgba(255,255,255,.82); border-radius:12px; box-shadow:0 4px 18px rgba(15,23,42,.05); }
+    .wc-page.wc-book-top > .wc-chapter-nav { flex-direction:row; flex-wrap:wrap; align-items:center; }
+    .wc-nav-item { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 10px; border:1px solid transparent; border-radius:8px; color:#475569; font-size:13.5px; font-weight:500; cursor:pointer; user-select:none; transition:background .18s,color .18s,border-color .18s; }
+    .wc-nav-item:hover { background:#f1f5f9; }
+    .wc-nav-item.active { background:#111827; color:#fff; border-color:#111827; }
+    .wc-nav-pin { border:none; background:transparent; color:inherit; opacity:.5; cursor:pointer; padding:2px 3px; font-size:14px; line-height:1; border-radius:6px; transition:color .18s, opacity .18s, transform .12s; }
+    .wc-nav-pin:hover { opacity:1; }
+    .wc-nav-pin:active { transform:scale(.85); }
+    .wc-nav-pin.pinned { color:#f5b301; opacity:1; }
+    .wc-nav-item.active .wc-nav-pin.pinned { color:#ffd84d; }
+    .wc-chapter-page.wc-inactive { display:none !important; }
+    .wc-search-bar { display:flex; align-items:center; gap:8px; }
+    .wc-search-field { position:relative; display:flex; align-items:center; flex:1 1 auto; min-width:0; }
+    .wc-search-input { width:100%; min-width:0; box-sizing:border-box; padding:9px 40px 9px 12px; border:1px solid #dbe1ec; border-radius:8px; font-family:inherit; font-size:14px; outline:none; background:#fff; color:#0f172a; transition:border-color .18s, box-shadow .18s; }
+    .wc-search-input:focus { border-color:#111827; box-shadow:0 0 0 3px rgba(17,24,39,.08); }
+    .wc-search-input::-webkit-search-cancel-button, .wc-search-input::-webkit-search-decoration { -webkit-appearance:none; appearance:none; display:none; }
+    .wc-search-input::-ms-clear { display:none; }
+    .wc-search-clear { position:absolute; right:4px; top:50%; transform:translateY(-50%); width:30px; height:30px; display:flex; align-items:center; justify-content:center; border:none; border-radius:50%; background:transparent; color:#475569; cursor:pointer; padding:0; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .15s, background .15s, color .15s; }
+    .wc-search-field.has-value .wc-search-clear { opacity:1; visibility:visible; pointer-events:auto; }
+    .wc-search-clear:hover { background:#e8edf5; color:#0f172a; }
+    .wc-search-clear:active { background:#e2e8f0; }
+    .wc-search-clear svg { display:block; }
+    .wc-search-go { padding:9px 16px; border:1px solid #111827; border-radius:8px; background:#111827; color:#fff; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; flex:0 0 auto; }
+    .wc-search-go:hover { background:#000; }
+    .wc-search-count { font-size:12px; color:#64748b; min-width:42px; flex:0 0 auto; }
+    .wc-hit { background:#ffe600; color:#111; padding:0 2px; border-radius:2px; }
+    .wc-collapse-head { display:flex; align-items:center; justify-content:space-between; width:100%; padding:8px 10px; border:1px solid #e2e8f0; background:#f8fafc; color:#334155; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; text-align:left; }
+    .wc-collapse-chev { transition:transform .35s cubic-bezier(.4,0,.2,1); }
+    .wc-collapsed > .wc-collapse-head .wc-collapse-chev { transform:rotate(-90deg); }
+    .wc-collapse-body { display:grid; grid-template-rows:1fr; opacity:1; transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease; }
+    .wc-collapse-body > .wc-collapse-inner { min-height:0; overflow:hidden; }
+    .wc-collapsed > .wc-collapse-body { grid-template-rows:0fr; opacity:0; }
+    @media (max-width:760px) { .wc-page.wc-book-sidebar { grid-template-columns:1fr; } .wc-page.wc-book-sidebar > .wc-chapter-nav { position:static; grid-row:auto; grid-column:1; flex-direction:row; flex-wrap:wrap; } .wc-page.wc-book-sidebar > [data-type] { grid-column:1; } }
+  </style>
+</head>
+<body>
+  <main class="wc-page wc-book-top" style="max-width:1080px;margin:0 auto;padding:50px 28px 64px;box-sizing:border-box">
+    <div class="wc-search-bar" data-id="search" data-type="search" style="margin:0 0 22px;display:flex;align-items:center;gap:8px;padding:10px 12px;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.05)">
+      <div class="wc-search-field">
+        <input type="search" class="wc-search-input" placeholder="搜索种植方法、步骤或病虫害，例如：浇水、蚜虫、间苗" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="wc-search-clear" aria-label="清空搜索" title="清空搜索"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <button type="button" class="wc-search-go">搜索</button>
+      <span class="wc-search-count"></span>
+    </div>
+    <div class="wc-chapter-page" data-id="ch-leafy" data-type="chapter" data-chapter-id="ch-leafy" data-title="01 叶菜" data-pinned="0" style="margin:0;display:flex;flex-direction:column;align-items:stretch;gap:14px">
+      <div data-id="container-1u" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;padding:22px 24px 24px;margin:0;border-radius:20px;border:1px solid #cfe6c6;background:linear-gradient(135deg, #e9f6e2 0%, #f8fcf4 62%, #fffdf6 100%);box-shadow:0 8px 24px rgba(20,83,45,.08)">
+        <div data-id="row-1q" data-type="row" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;padding:0;margin:0">
+          <span data-id="badge-1n" data-type="badge" style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#15803d;color:#ffffff;font-size:12px;font-weight:700;letter-spacing:.02em;align-self:center;border:1px solid transparent;white-space:nowrap">CHAPTER 01</span>
+          <span data-id="badge-1o" data-type="badge" style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#ffffff;color:#14532d;font-size:12px;font-weight:700;letter-spacing:.02em;align-self:center;border:1px solid #cfe6c6;white-space:nowrap">叶菜类 · 十字花科</span>
+          <span data-id="badge-1p" data-type="badge" style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#e7f5e1;color:#14532d;font-size:12px;font-weight:700;letter-spacing:.02em;align-self:center;border:1px solid transparent;white-space:nowrap">负责人：成员 A</span>
+        </div>
+        <h2 data-id="heading-1r" data-type="heading" style="margin:0;font-size:28px;font-weight:800;line-height:1.32;letter-spacing:-0.01em;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">小白菜：30 天速生叶菜处理方案</h2>
+        <p data-id="text-1s" data-type="text" style="margin:0;font-size:14.5px;font-weight:400;line-height:1.85;color:#3f5a47;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">小白菜（上海青）是十字花科芸薹属的速生叶菜：从播种到采收只要 25–35 天，占地小、管理简单，非常适合作为家庭种植的第一课。本章按「条件 → 准备 → 步骤 → 病虫害 → 自测」逐步展开。</p>
+        <img data-id="image-1t" data-type="image" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20900%20260%22%20width%3D%22900%22%20height%3D%22260%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eef9e8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fbfef8%22%2F%3E%20%3C%2FlinearGradient%3E%20%3ClinearGradient%20id%3D%22soil%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a9744c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237a4f31%22%2F%3E%20%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D%22sunGlow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe08a%22%20stop-opacity%3D%220.9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe08a%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3Cstyle%3E%20.rays%20%7B%20animation%3A%20spin%2040s%20linear%20infinite%3B%20%7D%20%40keyframes%20spin%20%7B%20to%20%7B%20transform%3A%20rotate(360deg)%3B%20%7D%20%7D%20.sway%20%7B%20animation%3A%20sway%204.8s%20ease-in-out%20infinite%3B%20%7D%20.sway2%20%7B%20animation%3A%20sway%205.4s%20ease-in-out%20infinite%3B%20animation-delay%3A%20-1.6s%3B%20%7D%20.sway3%20%7B%20animation%3A%20sway%205s%20ease-in-out%20infinite%3B%20animation-delay%3A%20-3s%3B%20%7D%20%40keyframes%20sway%20%7B%200%25%2C%20100%25%20%7B%20transform%3A%20rotate(-2.6deg)%3B%20%7D%2050%25%20%7B%20transform%3A%20rotate(2.6deg)%3B%20%7D%20%7D%20.drop%20%7B%20animation%3A%20fall%202.6s%20ease-in%20infinite%3B%20%7D%20.drop2%20%7B%20animation-delay%3A%20-0.8s%3B%20%7D%20.drop3%20%7B%20animation-delay%3A%20-1.6s%3B%20%7D%20%40keyframes%20fall%20%7B%200%25%20%7B%20transform%3A%20translateY(-8px)%3B%20opacity%3A%200%3B%20%7D%2030%25%20%7B%20opacity%3A%200.9%3B%20%7D%20100%25%20%7B%20transform%3A%20translateY(48px)%3B%20opacity%3A%200%3B%20%7D%20%7D%20.flow%20%7B%20stroke-dasharray%3A%207%207%3B%20animation%3A%20dash%201.8s%20linear%20infinite%3B%20%7D%20%40keyframes%20dash%20%7B%20to%20%7B%20stroke-dashoffset%3A%20-28%3B%20%7D%20%7D%20%3C%2Fstyle%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%22900%22%20height%3D%22260%22%20fill%3D%22url(%23bg)%22%2F%3E%20%3Ccircle%20cx%3D%22790%22%20cy%3D%2258%22%20r%3D%2266%22%20fill%3D%22url(%23sunGlow)%22%2F%3E%20%3Cg%20class%3D%22rays%22%20style%3D%22transform-origin%3A790px%2058px%22%20stroke%3D%22%23f6c453%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%3E%20%3Cline%20x1%3D%22790%22%20y1%3D%2214%22%20x2%3D%22790%22%20y2%3D%2224%22%2F%3E%3Cline%20x1%3D%22790%22%20y1%3D%2292%22%20x2%3D%22790%22%20y2%3D%22102%22%2F%3E%20%3Cline%20x1%3D%22746%22%20y1%3D%2258%22%20x2%3D%22756%22%20y2%3D%2258%22%2F%3E%3Cline%20x1%3D%22824%22%20y1%3D%2258%22%20x2%3D%22834%22%20y2%3D%2258%22%2F%3E%20%3Cline%20x1%3D%22759%22%20y1%3D%2227%22%20x2%3D%22766%22%20y2%3D%2234%22%2F%3E%3Cline%20x1%3D%22814%22%20y1%3D%2282%22%20x2%3D%22821%22%20y2%3D%2289%22%2F%3E%20%3Cline%20x1%3D%22821%22%20y1%3D%2227%22%20x2%3D%22814%22%20y2%3D%2234%22%2F%3E%3Cline%20x1%3D%22766%22%20y1%3D%2282%22%20x2%3D%22759%22%20y2%3D%2289%22%2F%3E%20%3C%2Fg%3E%20%3Ccircle%20cx%3D%22790%22%20cy%3D%2258%22%20r%3D%2226%22%20fill%3D%22%23ffd166%22%2F%3E%20%3Crect%20x%3D%2240%22%20y%3D%22170%22%20width%3D%22820%22%20height%3D%2260%22%20rx%3D%2218%22%20fill%3D%22url(%23soil)%22%2F%3E%20%3Cpath%20d%3D%22M40%20190%20Q%20245%20178%20450%20188%20T%20860%20186%22%20fill%3D%22none%22%20stroke%3D%22%23c08a5f%22%20stroke-width%3D%222%22%20opacity%3D%220.5%22%2F%3E%20%3Cg%20fill%3D%22%236d4529%22%20opacity%3D%220.35%22%3E%20%3Cellipse%20cx%3D%22120%22%20cy%3D%22214%22%20rx%3D%2212%22%20ry%3D%223.5%22%2F%3E%3Cellipse%20cx%3D%22330%22%20cy%3D%22220%22%20rx%3D%229%22%20ry%3D%223%22%2F%3E%20%3Cellipse%20cx%3D%22540%22%20cy%3D%22212%22%20rx%3D%2213%22%20ry%3D%223.5%22%2F%3E%3Cellipse%20cx%3D%22760%22%20cy%3D%22218%22%20rx%3D%2210%22%20ry%3D%223%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20class%3D%22sway%22%20style%3D%22transform-origin%3A150px%20184px%22%3E%20%3Cg%20transform%3D%22translate(150%20184)%22%3E%20%3Cpath%20d%3D%22M0%200%20L0%20-18%22%20stroke%3D%22%235aa864%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cellipse%20cx%3D%22-9%22%20cy%3D%22-20%22%20rx%3D%2210%22%20ry%3D%225.5%22%20fill%3D%22%237cc47e%22%20transform%3D%22rotate(-28%20-9%20-20)%22%2F%3E%20%3Cellipse%20cx%3D%229%22%20cy%3D%22-20%22%20rx%3D%2210%22%20ry%3D%225.5%22%20fill%3D%22%235aa864%22%20transform%3D%22rotate(28%209%20-20)%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fg%3E%20%3Cg%20class%3D%22sway2%22%20style%3D%22transform-origin%3A182px%20184px%22%3E%20%3Cg%20transform%3D%22translate(182%20184)%22%3E%20%3Cpath%20d%3D%22M0%200%20L0%20-14%22%20stroke%3D%22%235aa864%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cellipse%20cx%3D%22-8%22%20cy%3D%22-16%22%20rx%3D%228%22%20ry%3D%224.5%22%20fill%3D%22%238fd08c%22%20transform%3D%22rotate(-30%20-8%20-16)%22%2F%3E%20%3Cellipse%20cx%3D%228%22%20cy%3D%22-16%22%20rx%3D%228%22%20ry%3D%224.5%22%20fill%3D%22%236fbf74%22%20transform%3D%22rotate(30%208%20-16)%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fg%3E%20%3Cg%20class%3D%22sway2%22%20style%3D%22transform-origin%3A400px%20184px%22%3E%20%3Cg%20transform%3D%22translate(400%20184)%22%3E%20%3Cellipse%20cx%3D%220%22%20cy%3D%22-34%22%20rx%3D%2211%22%20ry%3D%2227%22%20fill%3D%22%233f8f4a%22%2F%3E%20%3Cellipse%20cx%3D%22-17%22%20cy%3D%22-28%22%20rx%3D%2210%22%20ry%3D%2224%22%20fill%3D%22%234fa25a%22%20transform%3D%22rotate(-30%20-17%20-28)%22%2F%3E%20%3Cellipse%20cx%3D%2217%22%20cy%3D%22-28%22%20rx%3D%2210%22%20ry%3D%2224%22%20fill%3D%22%234fa25a%22%20transform%3D%22rotate(30%2017%20-28)%22%2F%3E%20%3Cellipse%20cx%3D%22-27%22%20cy%3D%22-15%22%20rx%3D%229%22%20ry%3D%2219%22%20fill%3D%22%2366b56d%22%20transform%3D%22rotate(-55%20-27%20-15)%22%2F%3E%20%3Cellipse%20cx%3D%2227%22%20cy%3D%22-15%22%20rx%3D%229%22%20ry%3D%2219%22%20fill%3D%22%2366b56d%22%20transform%3D%22rotate(55%2027%20-15)%22%2F%3E%20%3Cellipse%20cx%3D%220%22%20cy%3D%22-22%22%20rx%3D%227%22%20ry%3D%2217%22%20fill%3D%22%238fd08c%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fg%3E%20%3Cg%20class%3D%22sway3%22%20style%3D%22transform-origin%3A670px%20184px%22%3E%20%3Cg%20transform%3D%22translate(670%20184)%22%3E%20%3Cellipse%20cx%3D%220%22%20cy%3D%22-48%22%20rx%3D%2215%22%20ry%3D%2240%22%20fill%3D%22%233f8f4a%22%2F%3E%20%3Cellipse%20cx%3D%22-24%22%20cy%3D%22-40%22%20rx%3D%2214%22%20ry%3D%2235%22%20fill%3D%22%234fa25a%22%20transform%3D%22rotate(-32%20-24%20-40)%22%2F%3E%20%3Cellipse%20cx%3D%2224%22%20cy%3D%22-40%22%20rx%3D%2214%22%20ry%3D%2235%22%20fill%3D%22%234fa25a%22%20transform%3D%22rotate(32%2024%20-40)%22%2F%3E%20%3Cellipse%20cx%3D%22-40%22%20cy%3D%22-22%22%20rx%3D%2212%22%20ry%3D%2228%22%20fill%3D%22%2366b56d%22%20transform%3D%22rotate(-58%20-40%20-22)%22%2F%3E%20%3Cellipse%20cx%3D%2240%22%20cy%3D%22-22%22%20rx%3D%2212%22%20ry%3D%2228%22%20fill%3D%22%2366b56d%22%20transform%3D%22rotate(58%2040%20-22)%22%2F%3E%20%3Cellipse%20cx%3D%220%22%20cy%3D%22-32%22%20rx%3D%2210%22%20ry%3D%2227%22%20fill%3D%22%238fd08c%22%2F%3E%20%3Cpath%20d%3D%22M0%200%20L0%20-58%22%20stroke%3D%22%23d7efc8%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.75%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fg%3E%20%3Cpath%20class%3D%22flow%22%20d%3D%22M225%20166%20C%20255%20136%2C%20300%20136%2C%20330%20162%22%20fill%3D%22none%22%20stroke%3D%22%236fb07a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M330%20162%20l%20-10%20-3%20M330%20162%20l%20-2%20-10%22%20fill%3D%22none%22%20stroke%3D%22%236fb07a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cpath%20class%3D%22flow%22%20d%3D%22M470%20166%20C%20500%20132%2C%20545%20132%2C%20575%20160%22%20fill%3D%22none%22%20stroke%3D%22%236fb07a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cpath%20d%3D%22M575%20160%20l%20-10%20-3%20M575%20160%20l%20-2%20-10%22%20fill%3D%22none%22%20stroke%3D%22%236fb07a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cg%20fill%3D%22%2360a5fa%22%20opacity%3D%220.85%22%3E%20%3Ccircle%20class%3D%22drop%22%20cx%3D%22500%22%20cy%3D%22110%22%20r%3D%224%22%2F%3E%20%3Ccircle%20class%3D%22drop%20drop2%22%20cx%3D%22525%22%20cy%3D%22102%22%20r%3D%223.5%22%2F%3E%20%3Ccircle%20class%3D%22drop%20drop3%22%20cx%3D%22478%22%20cy%3D%22106%22%20r%3D%223.5%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20font-family%3D%22Arial%2C%20'Microsoft%20YaHei'%2C%20sans-serif%22%20font-size%3D%2212%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3E%20%3Ctext%20x%3D%22150%22%20y%3D%22216%22%3EDAY%201%E2%80%933%3C%2Ftext%3E%20%3Ctext%20x%3D%22400%22%20y%3D%22216%22%3EDAY%207%E2%80%9310%3C%2Ftext%3E%20%3Ctext%20x%3D%22670%22%20y%3D%22216%22%3EDAY%2025%E2%80%9330%3C%2Ftext%3E%20%3C%2Fg%3E%20%3Cg%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222%22%20opacity%3D%220.9%22%3E%20%3Cline%20x1%3D%22774%22%20y1%3D%22224%22%20x2%3D%22846%22%20y2%3D%22224%22%2F%3E%20%3Cline%20x1%3D%22774%22%20y1%3D%22218%22%20x2%3D%22774%22%20y2%3D%22230%22%2F%3E%3Cline%20x1%3D%22846%22%20y1%3D%22218%22%20x2%3D%22846%22%20y2%3D%22230%22%2F%3E%20%3C%2Fg%3E%20%3Ctext%20x%3D%22810%22%20y%3D%22214%22%20font-family%3D%22Arial%2C%20'Microsoft%20YaHei'%2C%20sans-serif%22%20font-size%3D%2211%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3E10%E2%80%9315%20cm%3C%2Ftext%3E%20%3C%2Fsvg%3E" alt="小白菜生长阶段插画：出苗、幼苗到采收，标注株距 10–15 厘米" style="display:block;width:100%;height:auto;border-radius:16px;border:none;object-fit:cover;margin:0">
+      </div>
+      <div data-id="row-27" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:12px;flex-wrap:wrap;padding:0;margin:0">
+        <div data-id="card-1y" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 150px">
+          <span data-id="badge-1v" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f2faee;color:#15803d;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #cfe6c6;white-space:nowrap">难度</span>
+          <p data-id="text-1w" data-type="text" style="margin:0;font-size:15px;font-weight:700;line-height:1.45;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">★☆☆ 新手友好</p>
+          <p data-id="text-1x" data-type="text" style="margin:0;font-size:12.3px;font-weight:400;line-height:1.65;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">不需要搭架，日常浇水即可。</p>
+        </div>
+        <div data-id="card-22" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 150px">
+          <span data-id="badge-1z" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f2faee;color:#15803d;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #cfe6c6;white-space:nowrap">周期</span>
+          <p data-id="text-20" data-type="text" style="margin:0;font-size:15px;font-weight:700;line-height:1.45;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">25–35 天</p>
+          <p data-id="text-21" data-type="text" style="margin:0;font-size:12.3px;font-weight:400;line-height:1.65;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">速生品种约 25 天即可采收。</p>
+        </div>
+        <div data-id="card-26" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 150px">
+          <span data-id="badge-23" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f2faee;color:#15803d;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #cfe6c6;white-space:nowrap">光照 / 容器</span>
+          <p data-id="text-24" data-type="text" style="margin:0;font-size:15px;font-weight:700;line-height:1.45;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">4–6 小时 · 深 ≥ 15 cm</p>
+          <p data-id="text-25" data-type="text" style="margin:0;font-size:12.3px;font-weight:400;line-height:1.65;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">南向阳台或补光灯均可。</p>
+        </div>
+      </div>
+      <h3 data-id="heading-28" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">一、生长条件：先看环境，再动手</h3>
+      <div data-id="row-2l" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:12px;flex-wrap:wrap;padding:0;margin:0">
+        <div data-id="card-2b" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-29" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f2faee;color:#15803d;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #cfe6c6;white-space:nowrap">🌡 温度</span>
+          <p data-id="text-2a" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">生长适温 15–25℃；高于 30℃ 易抽薹、口感发苦，夏季需遮阴降温。</p>
+        </div>
+        <div data-id="card-2e" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-2c" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f2faee;color:#15803d;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #cfe6c6;white-space:nowrap">☀️ 光照</span>
+          <p data-id="text-2d" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">每天 4–6 小时直射光或明亮散射光；光照不足易徒长、叶片发黄。</p>
+        </div>
+        <div data-id="card-2h" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-2f" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f2faee;color:#15803d;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #cfe6c6;white-space:nowrap">💧 水分</span>
+          <p data-id="text-2g" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">保持土壤湿润但不积水；夏季早晚浇水，避免正午浇淋叶片。</p>
+        </div>
+        <div data-id="card-2k" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-2i" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f2faee;color:#15803d;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #cfe6c6;white-space:nowrap">🪴 土壤</span>
+          <p data-id="text-2j" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">疏松保水、排水良好，pH 6.0–7.0；园土:腐叶土:珍珠岩 = 5:3:2。</p>
+        </div>
+      </div>
+      <h3 data-id="heading-2m" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">二、准备清单：播种前 5 分钟</h3>
+      <div data-id="card-2o" data-type="card" style="display:flex;flex-direction:column;gap:8px;padding:16px 18px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06)">
+        <ul data-id="list-2n" data-type="list" style="margin:0;padding-left:20px;font-size:13.4px;line-height:1.85;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>种子：上海青 / 小白菜 / 快菜等速生品种，选颗粒饱满、未过期的种子。</li>
+          <li>容器：深度 ≥ 15 cm 的长条盆或种植箱，底部必须有排水孔。</li>
+          <li>基质：园土 5 份 + 腐叶土 3 份 + 珍珠岩 2 份，混匀后装至盆口下 2 cm。</li>
+          <li>工具：小喷壶、标签牌、40 目防虫网（可选，防菜青虫与蚜虫）。</li>
+          <li>底肥：每 10 L 基质拌入约 20 g 腐熟有机肥，避免直接接触种子。</li>
+        </ul>
+      </div>
+      <h3 data-id="heading-2p" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">三、分步操作：照着做就行</h3>
+      <div class="wc-collapsible" data-id="container-2s" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #cfe6c6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 01 · 整地与装盆｜约 10 分钟</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-2q" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">把基质装入容器至盆口下 2 cm，轻压整平，浇一次透水，静置 30 分钟让土壤自然下沉。</p>
+        <ul data-id="list-2r" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>装盆前先混入底肥并拌匀，避免肥料集中烧根。</li>
+          <li>土壤表面保持平整、没有大土块，出苗会更整齐。</li>
+          <li>标签写上品种与播种日期，方便记录生长周期。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-2v" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #cfe6c6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 02 · 播种｜约 5 分钟</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-2t" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">在土面划出 1 cm 深的浅沟，行距 10–15 cm；将种子均匀撒入沟内，覆土 0.5–1 cm，用喷壶喷湿表土。</p>
+        <ul data-id="list-2u" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>覆土太厚出苗不齐，薄薄盖住种子即可。</li>
+          <li>播种后保持表土湿润，可用湿报纸或遮阳网覆盖保湿。</li>
+          <li>气温低于 15℃ 时盖一层保鲜膜保温，出苗后及时揭开。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-2y" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #cfe6c6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 03 · 间苗与定苗｜约 10 分钟</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-2w" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">出苗后 2–3 片真叶时间苗，拔掉弱苗、病苗和过密苗；4–5 片真叶时定苗，株距保持 8–12 cm。</p>
+        <ul data-id="list-2x" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>间苗不要心疼：苗太密，单株长不大还容易招病。</li>
+          <li>间苗后浇一次小水，让留下的苗根系与土壤贴合。</li>
+          <li>拔下来的嫩苗可以洗净做芽苗菜食用，不浪费。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-31" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #cfe6c6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 04 · 水肥管理｜每 7–10 天</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-2z" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">日常保持土壤湿润；每 7–10 天追一次稀薄氮肥，采收前 7 天停止施肥。</p>
+        <ul data-id="list-30" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>浇水看土不看天：表土下 2 cm 干了再浇，浇则浇透。</li>
+          <li>追肥用稀释 1000 倍的水溶肥或腐熟有机液肥，薄肥勤施。</li>
+          <li>夏季高温时段遮阴 30%–50%，可减少抽薹和苦味。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-34" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #cfe6c6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 05 · 采收｜约 5 分钟</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-32" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">株高 15–20 cm、有 6–8 片真叶时即可采收；可整株拔收，也可掰外层叶分批采收，清晨采收口感最脆嫩。</p>
+        <ul data-id="list-33" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>分批采外层叶可连续采收 2–3 周，中心继续长新叶。</li>
+          <li>采收前 1 天停止浇水，叶片更干爽、耐存放。</li>
+          <li>采后预冷并冷藏于 0–4℃，3–5 天内食用最佳。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <blockquote data-id="quote-35" data-type="quote" style="margin:0;padding:10px 14px;border-left:3px solid #15803d;font-size:13.5px;line-height:1.75;color:#3f5a47;font-style:normal;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;background-color:#f2faee;border-radius:0 10px 10px 0;white-space:pre-wrap">🌿 农谚说：「干长根，湿长苗；间苗不狠，菜长不稳。」—— 叶菜的水分与密度，决定了最后的产量和口感。</blockquote>
+      <h3 data-id="heading-36" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">四、病虫害与异常处理：先判断，再下手</h3>
+      <div data-id="row-3j" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:12px;flex-wrap:wrap;padding:0;margin:0">
+        <div data-id="card-3a" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 170px">
+          <span data-id="badge-37" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f2faee;color:#15803d;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #cfe6c6;white-space:nowrap">🐛 虫害</span>
+          <h3 data-id="heading-38" data-type="heading" style="margin:0;font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-0.01em;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">蚜虫 / 菜青虫</h3>
+          <p data-id="text-39" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">蚜虫聚集叶背、分泌黏腻蜜露；菜青虫啃食叶片成孔洞。少量人工捉除，蚜虫可用黄板诱杀或肥皂水喷施；虫口大时用 40 目防虫网隔离，必要时按说明使用低毒药剂。</p>
+        </div>
+        <div data-id="card-3e" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 170px">
+          <span data-id="badge-3b" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f2faee;color:#15803d;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #cfe6c6;white-space:nowrap">🍂 病害</span>
+          <h3 data-id="heading-3c" data-type="heading" style="margin:0;font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-0.01em;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">霜霉病 / 软腐病</h3>
+          <p data-id="text-3d" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">霜霉病叶面出现淡黄斑、叶背有白色霉层：控湿通风、摘除病叶。软腐病基部腐烂发臭：及时拔除病株、避免连作，浇水不淋叶心。</p>
+        </div>
+        <div data-id="card-3i" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 170px">
+          <span data-id="badge-3f" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f2faee;color:#15803d;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #cfe6c6;white-space:nowrap">🌱 生理异常</span>
+          <h3 data-id="heading-3g" data-type="heading" style="margin:0;font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-0.01em;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">徒长 / 黄叶</h3>
+          <p data-id="text-3h" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">光照不足、浇水过多易徒长：增加光照、控水并适当间苗。老叶发黄多为缺氮或正常代谢：补充稀薄氮肥，摘除底部老叶。</p>
+        </div>
+      </div>
+      <div class="wc-collapsible wc-collapsed" data-id="container-3l" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #cfe6c6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>⚠️ 新手最容易踩的 3 个坑（点击展开）</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <ul data-id="list-3k" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.85;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>坑 1：播种覆土太厚 → 出苗慢、参差不齐。记住 0.5–1 cm 就够。</li>
+          <li>坑 2：舍不得间苗 → 苗挤在一起，长不大还容易烂根。按 8–12 cm 定苗。</li>
+          <li>坑 3：正午浇水 → 水温高、叶片易灼伤。改在清晨或傍晚浇水。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <h3 data-id="heading-3m" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#14532d;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">五、自测与种植记录</h3>
+      <div class="wc-collapsible wc-collapsed" data-id="container-3p" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #cfe6c6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>🧠 自测：3 道题（先想一想，再展开对答案）</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <ul data-id="list-3n" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.85;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>Q1　小白菜最适生长温度是多少？高于多少度容易抽薹？</li>
+          <li>A1　15–25℃；高于 30℃ 易抽薹、口感发苦，夏季需遮阴降温。</li>
+          <li>Q2　播种后覆土多厚？为什么不能太厚？</li>
+          <li>A2　0.5–1 cm；覆土过厚种子顶土困难，出苗不齐。</li>
+          <li>Q3　叶背出现密集小虫并伴随黏腻分泌物，最可能是什么？怎么处理？</li>
+          <li>A3　蚜虫；少量可用黄板诱杀或肥皂水喷施，并隔离防虫。</li>
+        </ul>
+        <p data-id="text-3o" data-type="text" style="margin:0;font-size:12.5px;font-weight:400;line-height:1.7;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">把答案写在下面的记录里，对照一下你答对了几题。</p>
+      
+        </div></div>
+      </div>
+      <p data-id="text-3q" data-type="text" style="margin:2px 0 0;font-size:13px;font-weight:700;line-height:1.8;color:#3f5a47;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">我的种植记录（在导出的成品页面中可直接填写）</p>
+      <div data-id="row-3t" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:10px;flex-wrap:wrap;padding:0;margin:0">
+        <input data-id="input-3r" data-type="input" type="text" placeholder="📅 播种日期：例 3 月 5 日播种，3 月 9 日出苗…" style="width:auto;padding:11px 14px;border-radius:10px;border:1px solid #cfe6c6;background-color:#ffffff;color:#1f3d2b;font-size:13px;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;flex:1 1 220px;min-width:0">
+        <input data-id="input-3s" data-type="input" type="text" placeholder="📝 观察记录：例 3 月 20 日间苗，株距 10 cm…" style="width:auto;padding:11px 14px;border-radius:10px;border:1px solid #cfe6c6;background-color:#ffffff;color:#1f3d2b;font-size:13px;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;flex:1 1 220px;min-width:0">
+      </div>
+      <hr data-id="divider-3u" data-type="divider" style="border:none;border-top:1px dashed #cfe6c6;margin:4px 0 0;width:100%">
+      <div data-id="row-3y" data-type="row" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;padding:0;margin:0">
+        <a data-id="button-3v" data-type="button" href="https://zh.wikipedia.org/wiki/小白菜" style="display:inline-block;padding:10px 18px;background-color:#15803d;color:#ffffff;border-radius:10px;font-size:13px;font-weight:700;text-align:center;text-decoration:none;border:1px solid transparent;box-shadow:0 6px 16px rgba(20,83,45,.18);cursor:pointer;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;margin:0">延伸阅读：小白菜 · 维基百科</a>
+      </div>
+    </div>
+    <div class="wc-chapter-page" data-id="ch-tomato" data-type="chapter" data-chapter-id="ch-tomato" data-title="02 茄果" data-pinned="0" style="margin:0;display:flex;flex-direction:column;align-items:stretch;gap:14px">
+      <div data-id="container-48" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;padding:22px 24px 24px;margin:0;border-radius:20px;border:1px solid #f5d3c2;background:linear-gradient(135deg, #ffefe6 0%, #fff9f4 62%, #fffdf7 100%);box-shadow:0 8px 24px rgba(154,52,18,.08)">
+        <div data-id="row-44" data-type="row" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;padding:0;margin:0">
+          <span data-id="badge-41" data-type="badge" style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#c2410c;color:#ffffff;font-size:12px;font-weight:700;letter-spacing:.02em;align-self:center;border:1px solid transparent;white-space:nowrap">CHAPTER 02</span>
+          <span data-id="badge-42" data-type="badge" style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#ffffff;color:#9a3412;font-size:12px;font-weight:700;letter-spacing:.02em;align-self:center;border:1px solid #f5d3c2;white-space:nowrap">茄果类 · 茄科</span>
+          <span data-id="badge-43" data-type="badge" style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#ffe9de;color:#9a3412;font-size:12px;font-weight:700;letter-spacing:.02em;align-self:center;border:1px solid transparent;white-space:nowrap">负责人：成员 B</span>
+        </div>
+        <h2 data-id="heading-45" data-type="heading" style="margin:0;font-size:28px;font-weight:800;line-height:1.32;letter-spacing:-0.01em;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">樱桃番茄：从育苗到连续采收的处理方案</h2>
+        <p data-id="text-46" data-type="text" style="margin:0;font-size:14.5px;font-weight:400;line-height:1.85;color:#5b463c;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">樱桃番茄（圣女果）是茄科番茄属的果菜，喜光、喜肥，结果期长。只要掌握「育苗 → 定植搭架 → 单干整枝 → 授粉追肥」四个关键环节，就能在阳台连续采收 2–3 个月。</p>
+        <img data-id="image-47" data-type="image" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20900%20260%22%20width%3D%22900%22%20height%3D%22260%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff1e8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fffbf7%22%2F%3E%20%3C%2FlinearGradient%3E%20%3ClinearGradient%20id%3D%22soil%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a9744c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237a4f31%22%2F%3E%20%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D%22sunGlow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffd9a0%22%20stop-opacity%3D%220.9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffd9a0%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3Cstyle%3E%20.rays%20%7B%20animation%3A%20spin%2040s%20linear%20infinite%3B%20%7D%20%40keyframes%20spin%20%7B%20to%20%7B%20transform%3A%20rotate(360deg)%3B%20%7D%20%7D%20.sway%20%7B%20animation%3A%20sway%205s%20ease-in-out%20infinite%3B%20%7D%20%40keyframes%20sway%20%7B%200%25%2C%20100%25%20%7B%20transform%3A%20rotate(-1.8deg)%3B%20%7D%2050%25%20%7B%20transform%3A%20rotate(1.8deg)%3B%20%7D%20%7D%20.bob%20%7B%20animation%3A%20bob%204s%20ease-in-out%20infinite%3B%20%7D%20%40keyframes%20bob%20%7B%200%25%2C%20100%25%20%7B%20transform%3A%20translateY(0)%3B%20%7D%2050%25%20%7B%20transform%3A%20translateY(-3px)%3B%20%7D%20%7D%20.blink%20%7B%20animation%3A%20blink%202.2s%20ease-in-out%20infinite%3B%20%7D%20%40keyframes%20blink%20%7B%200%25%2C%20100%25%20%7B%20opacity%3A%200.35%3B%20%7D%2050%25%20%7B%20opacity%3A%201%3B%20%7D%20%7D%20%3C%2Fstyle%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%22900%22%20height%3D%22260%22%20fill%3D%22url(%23bg)%22%2F%3E%20%3Ccircle%20cx%3D%22112%22%20cy%3D%2260%22%20r%3D%2262%22%20fill%3D%22url(%23sunGlow)%22%2F%3E%20%3Cg%20class%3D%22rays%22%20style%3D%22transform-origin%3A112px%2060px%22%20stroke%3D%22%23f6b24a%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%3E%20%3Cline%20x1%3D%22112%22%20y1%3D%2218%22%20x2%3D%22112%22%20y2%3D%2228%22%2F%3E%3Cline%20x1%3D%22112%22%20y1%3D%2292%22%20x2%3D%22112%22%20y2%3D%22102%22%2F%3E%20%3Cline%20x1%3D%2270%22%20y1%3D%2260%22%20x2%3D%2280%22%20y2%3D%2260%22%2F%3E%3Cline%20x1%3D%22144%22%20y1%3D%2260%22%20x2%3D%22154%22%20y2%3D%2260%22%2F%3E%20%3Cline%20x1%3D%2282%22%20y1%3D%2230%22%20x2%3D%2289%22%20y2%3D%2237%22%2F%3E%3Cline%20x1%3D%22135%22%20y1%3D%2283%22%20x2%3D%22142%22%20y2%3D%2290%22%2F%3E%20%3Cline%20x1%3D%22142%22%20y1%3D%2230%22%20x2%3D%22135%22%20y2%3D%2237%22%2F%3E%3Cline%20x1%3D%2289%22%20y1%3D%2283%22%20x2%3D%2282%22%20y2%3D%2290%22%2F%3E%20%3C%2Fg%3E%20%3Ccircle%20cx%3D%22112%22%20cy%3D%2260%22%20r%3D%2224%22%20fill%3D%22%23ffd166%22%2F%3E%20%3Crect%20x%3D%2240%22%20y%3D%22206%22%20width%3D%22820%22%20height%3D%2244%22%20rx%3D%2216%22%20fill%3D%22url(%23soil)%22%2F%3E%20%3Cg%20fill%3D%22%236d4529%22%20opacity%3D%220.35%22%3E%20%3Cellipse%20cx%3D%22140%22%20cy%3D%22228%22%20rx%3D%2212%22%20ry%3D%223.5%22%2F%3E%3Cellipse%20cx%3D%22330%22%20cy%3D%22232%22%20rx%3D%229%22%20ry%3D%223%22%2F%3E%20%3Cellipse%20cx%3D%22600%22%20cy%3D%22226%22%20rx%3D%2212%22%20ry%3D%223.5%22%2F%3E%3Cellipse%20cx%3D%22770%22%20cy%3D%22230%22%20rx%3D%229%22%20ry%3D%223%22%2F%3E%20%3C%2Fg%3E%20%3Cline%20x1%3D%22450%22%20y1%3D%2226%22%20x2%3D%22450%22%20y2%3D%22224%22%20stroke%3D%22%23b08968%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cg%20class%3D%22sway%22%20style%3D%22transform-origin%3A448px%20222px%22%3E%20%3Cpath%20d%3D%22M448%20222%20C%20436%20188%2C%20462%20160%2C%20448%20128%20C%20436%2098%2C%20460%2076%2C%20452%2052%22%20fill%3D%22none%22%20stroke%3D%22%233f8f4a%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cg%20fill%3D%22%234fa25a%22%3E%20%3Cellipse%20cx%3D%22420%22%20cy%3D%22176%22%20rx%3D%2227%22%20ry%3D%2210%22%20transform%3D%22rotate(-24%20420%20176)%22%2F%3E%20%3Cellipse%20cx%3D%22480%22%20cy%3D%22170%22%20rx%3D%2228%22%20ry%3D%2210%22%20transform%3D%22rotate(20%20480%20170)%22%2F%3E%20%3Cellipse%20cx%3D%22416%22%20cy%3D%22124%22%20rx%3D%2227%22%20ry%3D%2210%22%20transform%3D%22rotate(-22%20416%20124)%22%2F%3E%20%3Cellipse%20cx%3D%22484%22%20cy%3D%22104%22%20rx%3D%2228%22%20ry%3D%2210%22%20transform%3D%22rotate(20%20484%20104)%22%2F%3E%20%3Cellipse%20cx%3D%22420%22%20cy%3D%2274%22%20rx%3D%2224%22%20ry%3D%229%22%20transform%3D%22rotate(-18%20420%2074)%22%2F%3E%20%3Cellipse%20cx%3D%22482%22%20cy%3D%2260%22%20rx%3D%2224%22%20ry%3D%229%22%20transform%3D%22rotate(18%20482%2060)%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22%236fbf74%22%3E%20%3Cellipse%20cx%3D%22402%22%20cy%3D%22160%22%20rx%3D%2218%22%20ry%3D%228%22%20transform%3D%22rotate(-34%20402%20160)%22%2F%3E%20%3Cellipse%20cx%3D%22498%22%20cy%3D%22186%22%20rx%3D%2218%22%20ry%3D%228%22%20transform%3D%22rotate(30%20498%20186)%22%2F%3E%20%3Cellipse%20cx%3D%22400%22%20cy%3D%22108%22%20rx%3D%2218%22%20ry%3D%228%22%20transform%3D%22rotate(-30%20400%20108)%22%2F%3E%20%3Cellipse%20cx%3D%22500%22%20cy%3D%2288%22%20rx%3D%2218%22%20ry%3D%228%22%20transform%3D%22rotate(28%20500%2088)%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22%23ffd166%22%3E%20%3Ccircle%20cx%3D%22466%22%20cy%3D%22146%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%22474%22%20cy%3D%22154%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%22460%22%20cy%3D%22156%22%20r%3D%225%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20class%3D%22bob%22%3E%20%3Ccircle%20cx%3D%22426%22%20cy%3D%22150%22%20r%3D%2212%22%20fill%3D%22%23e5483f%22%2F%3E%3Ccircle%20cx%3D%22422%22%20cy%3D%22146%22%20r%3D%223.5%22%20fill%3D%22%23ff9a8f%22%20opacity%3D%220.85%22%2F%3E%20%3Ccircle%20cx%3D%22442%22%20cy%3D%22160%22%20r%3D%2211%22%20fill%3D%22%23f05a4b%22%2F%3E%3Ccircle%20cx%3D%22439%22%20cy%3D%22157%22%20r%3D%223.5%22%20fill%3D%22%23ffb3a8%22%20opacity%3D%220.85%22%2F%3E%20%3Ccircle%20cx%3D%22464%22%20cy%3D%22118%22%20r%3D%2212%22%20fill%3D%22%23e5483f%22%2F%3E%3Ccircle%20cx%3D%22460%22%20cy%3D%22114%22%20r%3D%223.5%22%20fill%3D%22%23ff9a8f%22%20opacity%3D%220.85%22%2F%3E%20%3Ccircle%20cx%3D%22428%22%20cy%3D%2294%22%20r%3D%2211%22%20fill%3D%22%23f05a4b%22%2F%3E%3Ccircle%20cx%3D%22425%22%20cy%3D%2291%22%20r%3D%223.5%22%20fill%3D%22%23ffb3a8%22%20opacity%3D%220.85%22%2F%3E%20%3Ccircle%20cx%3D%22444%22%20cy%3D%2280%22%20r%3D%2210%22%20fill%3D%22%23e5483f%22%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M440%20188%20q%2014%206%2026%200%22%20fill%3D%22none%22%20stroke%3D%22%23c9a27e%22%20stroke-width%3D%223%22%2F%3E%20%3Cpath%20d%3D%22M440%20122%20q%2014%206%2026%200%22%20fill%3D%22none%22%20stroke%3D%22%23c9a27e%22%20stroke-width%3D%223%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20class%3D%22sway%22%20style%3D%22transform-origin%3A466px%20184px%22%3E%20%3Cpath%20d%3D%22M462%20184%20C%20492%20176%2C%20514%20164%2C%20540%20148%22%20fill%3D%22none%22%20stroke%3D%22%235aa864%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Cellipse%20cx%3D%22512%22%20cy%3D%22166%22%20rx%3D%2218%22%20ry%3D%227%22%20fill%3D%22%236fbf74%22%20transform%3D%22rotate(-24%20512%20166)%22%2F%3E%20%3Cellipse%20cx%3D%22542%22%20cy%3D%22150%22%20rx%3D%2216%22%20ry%3D%226.5%22%20fill%3D%22%237cc47e%22%20transform%3D%22rotate(-18%20542%20150)%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20class%3D%22blink%22%3E%20%3Ccircle%20cx%3D%22476%22%20cy%3D%22176%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23dc2626%22%20stroke-width%3D%222.5%22%20stroke-dasharray%3D%225%205%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20font-family%3D%22Arial%2C%20'Microsoft%20YaHei'%2C%20sans-serif%22%20font-size%3D%2213%22%20font-weight%3D%22700%22%3E%20%3Crect%20x%3D%22498%22%20y%3D%2228%22%20width%3D%2292%22%20height%3D%2228%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23f3c7b5%22%2F%3E%20%3Ctext%20x%3D%22544%22%20y%3D%2247%22%20fill%3D%22%23b91c1c%22%20text-anchor%3D%22middle%22%3E%E5%8D%95%E5%B9%B2%E6%95%B4%E6%9E%9D%3C%2Ftext%3E%20%3Crect%20x%3D%22596%22%20y%3D%22140%22%20width%3D%2296%22%20height%3D%2228%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23f3c7b5%22%2F%3E%20%3Ctext%20x%3D%22644%22%20y%3D%22159%22%20fill%3D%22%23b91c1c%22%20text-anchor%3D%22middle%22%3E%E6%8A%B9%E9%99%A4%E4%BE%A7%E8%8A%BD%3C%2Ftext%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M594%20154%20C%20578%20156%2C%20566%20160%2C%20552%20166%22%20fill%3D%22none%22%20stroke%3D%22%23dc2626%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%224%204%22%2F%3E%20%3C%2Fsvg%3E" alt="樱桃番茄单干整枝插画：主干绑在支架上，红果成串，侧芽需要抹除" style="display:block;width:100%;height:auto;border-radius:16px;border:none;object-fit:cover;margin:0">
+      </div>
+      <div data-id="row-4l" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:12px;flex-wrap:wrap;padding:0;margin:0">
+        <div data-id="card-4c" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 150px">
+          <span data-id="badge-49" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fff6f0;color:#c2410c;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f5d3c2;white-space:nowrap">难度</span>
+          <p data-id="text-4a" data-type="text" style="margin:0;font-size:15px;font-weight:700;line-height:1.45;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">★★☆ 需要支架与整枝</p>
+          <p data-id="text-4b" data-type="text" style="margin:0;font-size:12.3px;font-weight:400;line-height:1.65;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">阳台优先选矮生或无限生长型。</p>
+        </div>
+        <div data-id="card-4g" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 150px">
+          <span data-id="badge-4d" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fff6f0;color:#c2410c;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f5d3c2;white-space:nowrap">周期</span>
+          <p data-id="text-4e" data-type="text" style="margin:0;font-size:15px;font-weight:700;line-height:1.45;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">90–110 天</p>
+          <p data-id="text-4f" data-type="text" style="margin:0;font-size:12.3px;font-weight:400;line-height:1.65;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">育苗 25–30 天 + 定植到初收 60–80 天。</p>
+        </div>
+        <div data-id="card-4k" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 150px">
+          <span data-id="badge-4h" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fff6f0;color:#c2410c;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f5d3c2;white-space:nowrap">光照 / 容器</span>
+          <p data-id="text-4i" data-type="text" style="margin:0;font-size:15px;font-weight:700;line-height:1.45;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">6–8 小时 · 10–15 L/株</p>
+          <p data-id="text-4j" data-type="text" style="margin:0;font-size:12.3px;font-weight:400;line-height:1.65;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">南向阳台最佳，每株至少 10 L 土。</p>
+        </div>
+      </div>
+      <h3 data-id="heading-4m" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">一、生长条件：先看环境，再动手</h3>
+      <div data-id="row-4z" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:12px;flex-wrap:wrap;padding:0;margin:0">
+        <div data-id="card-4p" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-4n" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fff6f0;color:#c2410c;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f5d3c2;white-space:nowrap">🌡 温度</span>
+          <p data-id="text-4o" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">生长适温 20–28℃，夜温 15–18℃；低于 10℃ 生长停滞，高于 35℃ 易落花。</p>
+        </div>
+        <div data-id="card-4s" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-4q" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fff6f0;color:#c2410c;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f5d3c2;white-space:nowrap">☀️ 光照</span>
+          <p data-id="text-4r" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">每天 6–8 小时直射光；光照不足易徒长、开花少、坐果差。</p>
+        </div>
+        <div data-id="card-4v" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-4t" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fff6f0;color:#c2410c;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f5d3c2;white-space:nowrap">💧 水分</span>
+          <p data-id="text-4u" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">见干见湿，结果期需水增加但忌积水；忽干忽湿易诱发脐腐病。</p>
+        </div>
+        <div data-id="card-4y" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-4w" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fff6f0;color:#c2410c;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f5d3c2;white-space:nowrap">🪴 土壤</span>
+          <p data-id="text-4x" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">疏松肥沃、排水好，pH 6.0–6.8；每 10 L 土拌入 100–150 g 腐熟有机肥 + 少量骨粉。</p>
+        </div>
+      </div>
+      <h3 data-id="heading-50" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">二、准备清单：播种前 5 分钟</h3>
+      <div data-id="card-52" data-type="card" style="display:flex;flex-direction:column;gap:8px;padding:16px 18px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06)">
+        <ul data-id="list-51" data-type="list" style="margin:0;padding-left:20px;font-size:13.4px;line-height:1.85;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>种子：千禧、圣女果或矮生樱桃番茄；阳台空间有限优先选矮生 / 有限生长型。</li>
+          <li>容器：每株 10–15 L，深度 ≥ 25 cm，底部有排水孔；长条盆可种 2 株。</li>
+          <li>支架：1.2–1.5 m 竹竿、园艺支柱或吊绳，定植后尽快插好，避免伤根。</li>
+          <li>基质：园土 4 份 + 腐叶土 3 份 + 腐熟堆肥 2 份 + 珍珠岩 1 份。</li>
+          <li>工具：喷壶、软毛刷（辅助授粉）、修枝剪、标签牌。</li>
+        </ul>
+      </div>
+      <h3 data-id="heading-53" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">三、分步操作：照着做就行</h3>
+      <div class="wc-collapsible" data-id="container-56" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f5d3c2;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 01 · 浸种催芽｜约 15 分钟 + 2–4 天</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-54" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">55℃ 温水浸种 15 分钟（不断搅拌），再换常温水浸 4–6 小时；捞出用湿纸巾包好，放在 25–28℃ 处催芽 2–4 天，露白即可播种。</p>
+        <ul data-id="list-55" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>55℃ 温水可杀灭种皮表面的部分病菌，注意别烫伤种子。</li>
+          <li>催芽期间每天用清水冲洗一次，保持纸巾湿润但不积水。</li>
+          <li>气温低时放在路由器、酸奶机旁等温暖处，可加快出芽。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-59" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f5d3c2;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 02 · 播种育苗｜约 10 分钟</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-57" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">将露白的种子播在育苗杯或穴盘里，覆土 0.8–1 cm，喷湿表土，放在 22–28℃、光照充足处。</p>
+        <ul data-id="list-58" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>出苗后立即见光，否则幼苗又细又高（徒长）。</li>
+          <li>保持基质微湿，不要大水漫灌，避免猝倒病。</li>
+          <li>2–3 片真叶时可移栽到较大的育苗杯，4–5 片真叶定植。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-5c" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f5d3c2;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 03 · 定植与搭架｜约 20 分钟</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-5a" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">选阴天或傍晚定植，栽深至子叶下方 2–3 cm（可埋入一段茎秆促生不定根），单盆单株；定植后浇透水，并插好支架或系好吊绳。</p>
+        <ul data-id="list-5b" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>定植前 1 周炼苗：逐步增加通风和光照，提高成活率。</li>
+          <li>栽后 3–5 天缓苗，保持土壤湿润但不积水。</li>
+          <li>吊绳绑蔓用「8」字形松绑，给茎秆留出增粗空间。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-5f" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f5d3c2;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 04 · 单干整枝与打杈｜每周 1–2 次</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-5d" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">保留一条主干向上生长，及时抹掉叶腋处新长出的侧芽（侧枝 3–5 cm 时最佳）；摘除下部老叶、病叶，保持通风透光。</p>
+        <ul data-id="list-5e" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>樱桃番茄一般保留 4–6 穗果后打顶，具体视品种长势而定。</li>
+          <li>打杈选晴天上午进行，伤口干得快、不易感染。</li>
+          <li>不要一次摘掉太多叶片，果实需要叶片制造养分。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-5i" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f5d3c2;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 05 · 授粉与追肥｜花期至结果期</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-5g" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">花期每天上午 9–11 点轻摇花序，或用软毛笔轻点花朵辅助授粉；坐果后每 7–10 天追一次高钾水溶肥，并补充钙镁肥。</p>
+        <ul data-id="list-5h" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>开花前控氮，避免只长叶不开花；坐果后再增施钾肥。</li>
+          <li>高温（&gt;35℃）或高湿会影响授粉，注意通风降温。</li>
+          <li>浇水保持稳定，忽干忽湿容易导致脐腐病和裂果。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-5l" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f5d3c2;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 06 · 采收｜转色期</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-5j" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">果实转色 80%–90% 或完全变红时采收，清晨采收风味最佳；常温后熟 1–2 天，短期冷藏 7–10 天。</p>
+        <ul data-id="list-5k" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>用剪刀剪下果穗，保留果蒂，避免拉扯损伤枝条。</li>
+          <li>第一穗果适当早采，可促进上部果实膨大。</li>
+          <li>常温保存风味更好，冷藏前不要水洗。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <blockquote data-id="quote-5m" data-type="quote" style="margin:0;padding:10px 14px;border-left:3px solid #c2410c;font-size:13.5px;line-height:1.75;color:#5b463c;font-style:normal;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;background-color:#fff6f0;border-radius:0 10px 10px 0;white-space:pre-wrap">🍅 农谚说：「番茄不打杈，光长秧不结果。」—— 及时抹除侧芽、稳定水肥，是把养分留给果实的关键。</blockquote>
+      <h3 data-id="heading-5n" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">四、病虫害与异常处理：先判断，再下手</h3>
+      <div data-id="row-60" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:12px;flex-wrap:wrap;padding:0;margin:0">
+        <div data-id="card-5r" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 170px">
+          <span data-id="badge-5o" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fff6f0;color:#c2410c;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f5d3c2;white-space:nowrap">🍅 生理异常</span>
+          <h3 data-id="heading-5p" data-type="heading" style="margin:0;font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-0.01em;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">脐腐病</h3>
+          <p data-id="text-5q" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">果实底部出现黑褐色凹陷斑，多因缺钙 + 水分忽干忽湿。稳定浇水、坐果后补钙镁肥，及时摘除病果。</p>
+        </div>
+        <div data-id="card-5v" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 170px">
+          <span data-id="badge-5s" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fff6f0;color:#c2410c;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f5d3c2;white-space:nowrap">🍂 病害</span>
+          <h3 data-id="heading-5t" data-type="heading" style="margin:0;font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-0.01em;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">白粉病 / 晚疫病</h3>
+          <p data-id="text-5u" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">白粉病叶面出现白色粉状霉层：通风、摘病叶，必要时喷施小苏打或低毒杀菌剂。晚疫病叶片出现水渍状病斑：控湿、清除病株。</p>
+        </div>
+        <div data-id="card-5z" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 170px">
+          <span data-id="badge-5w" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fff6f0;color:#c2410c;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f5d3c2;white-space:nowrap">🐛 虫害</span>
+          <h3 data-id="heading-5x" data-type="heading" style="margin:0;font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-0.01em;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">蚜虫 / 白粉虱</h3>
+          <p data-id="text-5y" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">叶背聚集、飞行的小白虫。挂黄板诱杀，通风口加防虫网，必要时按说明用药；同时留意叶片是否发亮黏腻。</p>
+        </div>
+      </div>
+      <div class="wc-collapsible wc-collapsed" data-id="container-62" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f5d3c2;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>⚠️ 新手最容易踩的 3 个坑（点击展开）</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <ul data-id="list-61" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.85;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>坑 1：不搭架、不整枝 → 侧枝疯长，通风差、结果少。</li>
+          <li>坑 2：开花前猛施氮肥 → 只长叶不开花，甚至落花。</li>
+          <li>坑 3：浇水忽干忽湿 → 脐腐病、裂果高发。保持稳定湿度。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <h3 data-id="heading-63" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#9a3412;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">五、自测与种植记录</h3>
+      <div class="wc-collapsible wc-collapsed" data-id="container-66" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f5d3c2;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>🧠 自测：3 道题（先想一想，再展开对答案）</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <ul data-id="list-64" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.85;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>Q1　单干整枝要抹掉的是什么？什么时候抹最好？</li>
+          <li>A1　叶腋处的侧芽（侧枝）；长到 3–5 cm 时抹除，晴天上午进行。</li>
+          <li>Q2　脐腐病主要与哪种元素缺乏和浇水不均有关？</li>
+          <li>A2　钙；稳定浇水 + 坐果后补充钙镁肥。</li>
+          <li>Q3　花期授粉的最佳时间和方法？</li>
+          <li>A3　上午 9–11 点，轻摇花序或用软毛笔轻点花朵。</li>
+        </ul>
+        <p data-id="text-65" data-type="text" style="margin:0;font-size:12.5px;font-weight:400;line-height:1.7;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">把答案写在下面的记录里，对照一下你答对了几题。</p>
+      
+        </div></div>
+      </div>
+      <p data-id="text-67" data-type="text" style="margin:2px 0 0;font-size:13px;font-weight:700;line-height:1.8;color:#5b463c;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">我的种植记录（在导出的成品页面中可直接填写）</p>
+      <div data-id="row-6a" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:10px;flex-wrap:wrap;padding:0;margin:0">
+        <input data-id="input-68" data-type="input" type="text" placeholder="📅 播种日期：例 2 月 20 日浸种，2 月 24 日露白…" style="width:auto;padding:11px 14px;border-radius:10px;border:1px solid #f5d3c2;background-color:#ffffff;color:#1f3d2b;font-size:13px;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;flex:1 1 220px;min-width:0">
+        <input data-id="input-69" data-type="input" type="text" placeholder="📝 观察记录：例 4 月 10 日第一穗果转红，采了 6 颗…" style="width:auto;padding:11px 14px;border-radius:10px;border:1px solid #f5d3c2;background-color:#ffffff;color:#1f3d2b;font-size:13px;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;flex:1 1 220px;min-width:0">
+      </div>
+      <hr data-id="divider-6b" data-type="divider" style="border:none;border-top:1px dashed #f5d3c2;margin:4px 0 0;width:100%">
+      <div data-id="row-6f" data-type="row" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;padding:0;margin:0">
+        <a data-id="button-6c" data-type="button" href="https://zh.wikipedia.org/wiki/番茄" style="display:inline-block;padding:10px 18px;background-color:#c2410c;color:#ffffff;border-radius:10px;font-size:13px;font-weight:700;text-align:center;text-decoration:none;border:1px solid transparent;box-shadow:0 6px 16px rgba(20,83,45,.18);cursor:pointer;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;margin:0">延伸阅读：番茄 · 维基百科</a>
+      </div>
+    </div>
+    <div class="wc-chapter-page" data-id="ch-root" data-type="chapter" data-chapter-id="ch-root" data-title="03 根茎" data-pinned="0" style="margin:0;display:flex;flex-direction:column;align-items:stretch;gap:14px">
+      <div data-id="container-6p" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;padding:22px 24px 24px;margin:0;border-radius:20px;border:1px solid #f0dcb6;background:linear-gradient(135deg, #fff5df 0%, #fffaf0 62%, #fbfdf5 100%);box-shadow:0 8px 24px rgba(146,64,14,.08)">
+        <div data-id="row-6l" data-type="row" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;padding:0;margin:0">
+          <span data-id="badge-6i" data-type="badge" style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#b45309;color:#ffffff;font-size:12px;font-weight:700;letter-spacing:.02em;align-self:center;border:1px solid transparent;white-space:nowrap">CHAPTER 03</span>
+          <span data-id="badge-6j" data-type="badge" style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#ffffff;color:#92400e;font-size:12px;font-weight:700;letter-spacing:.02em;align-self:center;border:1px solid #f0dcb6;white-space:nowrap">根茎类 · 伞形科</span>
+          <span data-id="badge-6k" data-type="badge" style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#fef3c7;color:#92400e;font-size:12px;font-weight:700;letter-spacing:.02em;align-self:center;border:1px solid transparent;white-space:nowrap">负责人：成员 C</span>
+        </div>
+        <h2 data-id="heading-6m" data-type="heading" style="margin:0;font-size:28px;font-weight:800;line-height:1.32;letter-spacing:-0.01em;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">胡萝卜：疏松土层里的根茎处理方案</h2>
+        <p data-id="text-6n" data-type="text" style="margin:0;font-size:14.5px;font-weight:400;line-height:1.85;color:#5a4a35;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">胡萝卜是伞形科胡萝卜属的根菜，可食用的部分在地下。它不怕冷、怕土硬：只要容器够深、土壤疏松、水分均匀，就能长出顺直甜脆的肉质根。</p>
+        <img data-id="image-6o" data-type="image" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20900%20260%22%20width%3D%22900%22%20height%3D%22260%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff7e6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fffdf8%22%2F%3E%20%3C%2FlinearGradient%3E%20%3ClinearGradient%20id%3D%22soil%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a9744c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2374492c%22%2F%3E%20%3C%2FlinearGradient%3E%20%3ClinearGradient%20id%3D%22carrotGrad%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffb057%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f97316%22%2F%3E%20%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D%22sunGlow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe08a%22%20stop-opacity%3D%220.9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe08a%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3Cstyle%3E%20.rays%20%7B%20animation%3A%20spin%2040s%20linear%20infinite%3B%20%7D%20%40keyframes%20spin%20%7B%20to%20%7B%20transform%3A%20rotate(360deg)%3B%20%7D%20%7D%20.sway%20%7B%20animation%3A%20sway%205s%20ease-in-out%20infinite%3B%20%7D%20.sway2%20%7B%20animation%3A%20sway%205.6s%20ease-in-out%20infinite%3B%20animation-delay%3A%20-1.9s%3B%20%7D%20%40keyframes%20sway%20%7B%200%25%2C%20100%25%20%7B%20transform%3A%20rotate(-2.6deg)%3B%20%7D%2050%25%20%7B%20transform%3A%20rotate(2.6deg)%3B%20%7D%20%7D%20.drop%20%7B%20animation%3A%20fall%202.8s%20ease-in%20infinite%3B%20%7D%20.drop2%20%7B%20animation-delay%3A%20-0.9s%3B%20%7D%20.drop3%20%7B%20animation-delay%3A%20-1.8s%3B%20%7D%20%40keyframes%20fall%20%7B%200%25%20%7B%20transform%3A%20translateY(-6px)%3B%20opacity%3A%200%3B%20%7D%2030%25%20%7B%20opacity%3A%200.9%3B%20%7D%20100%25%20%7B%20transform%3A%20translateY(34px)%3B%20opacity%3A%200%3B%20%7D%20%7D%20%3C%2Fstyle%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%22900%22%20height%3D%22260%22%20fill%3D%22url(%23bg)%22%2F%3E%20%3Ccircle%20cx%3D%22808%22%20cy%3D%2242%22%20r%3D%2252%22%20fill%3D%22url(%23sunGlow)%22%2F%3E%20%3Cg%20class%3D%22rays%22%20style%3D%22transform-origin%3A808px%2042px%22%20stroke%3D%22%23f6c453%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%3E%20%3Cline%20x1%3D%22808%22%20y1%3D%228%22%20x2%3D%22808%22%20y2%3D%2216%22%2F%3E%3Cline%20x1%3D%22808%22%20y1%3D%2268%22%20x2%3D%22808%22%20y2%3D%2276%22%2F%3E%20%3Cline%20x1%3D%22774%22%20y1%3D%2242%22%20x2%3D%22782%22%20y2%3D%2242%22%2F%3E%3Cline%20x1%3D%22834%22%20y1%3D%2242%22%20x2%3D%22842%22%20y2%3D%2242%22%2F%3E%20%3Cline%20x1%3D%22784%22%20y1%3D%2218%22%20x2%3D%22790%22%20y2%3D%2224%22%2F%3E%3Cline%20x1%3D%22826%22%20y1%3D%2260%22%20x2%3D%22832%22%20y2%3D%2266%22%2F%3E%20%3Cline%20x1%3D%22832%22%20y1%3D%2218%22%20x2%3D%22826%22%20y2%3D%2224%22%2F%3E%3Cline%20x1%3D%22790%22%20y1%3D%2260%22%20x2%3D%22784%22%20y2%3D%2266%22%2F%3E%20%3C%2Fg%3E%20%3Ccircle%20cx%3D%22808%22%20cy%3D%2242%22%20r%3D%2220%22%20fill%3D%22%23ffd166%22%2F%3E%20%3Crect%20x%3D%2260%22%20y%3D%2284%22%20width%3D%22780%22%20height%3D%22160%22%20rx%3D%2218%22%20fill%3D%22url(%23soil)%22%2F%3E%20%3Cg%20fill%3D%22%236d4529%22%20opacity%3D%220.4%22%3E%20%3Cellipse%20cx%3D%22210%22%20cy%3D%22190%22%20rx%3D%2210%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22380%22%20cy%3D%22224%22%20rx%3D%2212%22%20ry%3D%223.5%22%2F%3E%20%3Cellipse%20cx%3D%22560%22%20cy%3D%22196%22%20rx%3D%229%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22720%22%20cy%3D%22222%22%20rx%3D%2212%22%20ry%3D%223.5%22%2F%3E%20%3Cellipse%20cx%3D%22250%22%20cy%3D%22220%22%20rx%3D%228%22%20ry%3D%222.5%22%2F%3E%3Cellipse%20cx%3D%22600%22%20cy%3D%22222%22%20rx%3D%229%22%20ry%3D%223%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222%22%20opacity%3D%220.8%22%3E%20%3Cline%20x1%3D%22104%22%20y1%3D%2292%22%20x2%3D%22104%22%20y2%3D%22236%22%2F%3E%20%3Cline%20x1%3D%2298%22%20y1%3D%2292%22%20x2%3D%22110%22%20y2%3D%2292%22%2F%3E%3Cline%20x1%3D%2298%22%20y1%3D%22140%22%20x2%3D%22110%22%20y2%3D%22140%22%2F%3E%20%3Cline%20x1%3D%2298%22%20y1%3D%22188%22%20x2%3D%22110%22%20y2%3D%22188%22%2F%3E%3Cline%20x1%3D%2298%22%20y1%3D%22236%22%20x2%3D%22110%22%20y2%3D%22236%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20font-family%3D%22Arial%2C%20'Microsoft%20YaHei'%2C%20sans-serif%22%20font-size%3D%2211%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.95%22%3E%20%3Ctext%20x%3D%22116%22%20y%3D%2296%22%3E0%3C%2Ftext%3E%3Ctext%20x%3D%22116%22%20y%3D%22144%22%3E10%20cm%3C%2Ftext%3E%3Ctext%20x%3D%22116%22%20y%3D%22192%22%3E20%20cm%3C%2Ftext%3E%3Ctext%20x%3D%22116%22%20y%3D%22236%22%3E30%20cm%3C%2Ftext%3E%20%3C%2Fg%3E%20%3Cg%20font-family%3D%22Arial%2C%20'Microsoft%20YaHei'%2C%20sans-serif%22%20font-size%3D%2212%22%20font-weight%3D%22700%22%3E%20%3Crect%20x%3D%22150%22%20y%3D%2222%22%20width%3D%22118%22%20height%3D%2228%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23f1dcb8%22%2F%3E%20%3Ctext%20x%3D%22209%22%20y%3D%2241%22%20fill%3D%22%2392400e%22%20text-anchor%3D%22middle%22%3E%E5%9C%9F%E5%B1%82%20%E2%89%A5%2030%20cm%3C%2Ftext%3E%20%3C%2Fg%3E%20%3C!--%20%E8%83%A1%E8%90%9D%E5%8D%9C%201%20--%3E%20%3Cg%20class%3D%22sway%22%20style%3D%22transform-origin%3A300px%2090px%22%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%234fa25a%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%3E%20%3Cpath%20d%3D%22M300%2090%20C%20292%2066%2C%20276%2050%2C%20260%2038%22%2F%3E%20%3Cpath%20d%3D%22M300%2090%20C%20300%2062%2C%20296%2044%2C%20288%2024%22%2F%3E%20%3Cpath%20d%3D%22M300%2090%20C%20308%2064%2C%20320%2048%2C%20334%2034%22%2F%3E%20%3Cpath%20d%3D%22M300%2090%20C%20316%2074%2C%20334%2064%2C%20350%2060%22%2F%3E%20%3Cpath%20d%3D%22M300%2090%20C%20284%2074%2C%20266%2066%2C%20250%2062%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%237cc47e%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%20%3Cpath%20d%3D%22M288%2024%20l%20-8%20-7%20M288%2024%20l%202%20-10%20M288%2024%20l%2010%20-5%22%2F%3E%20%3Cpath%20d%3D%22M260%2038%20l%20-9%20-4%20M260%2038%20l%201%20-10%20M334%2034%20l%208%20-7%20M334%2034%20l%20-2%20-10%20M350%2060%20l%209%20-2%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M276%2092%20Q%20300%2080%20324%2092%20Q%20316%20148%20300%20196%20Q%20284%20148%20276%2092%20Z%22%20fill%3D%22url(%23carrotGrad)%22%2F%3E%20%3Cg%20stroke%3D%22%23e2620c%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.55%22%20fill%3D%22none%22%3E%20%3Cpath%20d%3D%22M281%20112%20q%2010%204%2018%200%22%2F%3E%3Cpath%20d%3D%22M283%20132%20q%208%203%2016%200%22%2F%3E%3Cpath%20d%3D%22M287%20152%20q%206%202%2012%200%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.5%22%20opacity%3D%220.55%22%20fill%3D%22none%22%3E%20%3Cpath%20d%3D%22M282%20120%20q%2010%204%2019%200%22%2F%3E%3Cpath%20d%3D%22M285%20142%20q%208%203%2015%200%22%2F%3E%20%3C%2Fg%3E%20%3C!--%20%E8%83%A1%E8%90%9D%E5%8D%9C%202%EF%BC%88%E5%A4%A7%EF%BC%89%20--%3E%20%3Cg%20class%3D%22sway2%22%20style%3D%22transform-origin%3A480px%2088px%22%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%234fa25a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%3E%20%3Cpath%20d%3D%22M480%2088%20C%20470%2062%2C%20452%2044%2C%20434%2030%22%2F%3E%20%3Cpath%20d%3D%22M480%2088%20C%20480%2058%2C%20476%2038%2C%20468%2018%22%2F%3E%20%3Cpath%20d%3D%22M480%2088%20C%20490%2060%2C%20504%2042%2C%20520%2028%22%2F%3E%20%3Cpath%20d%3D%22M480%2088%20C%20498%2070%2C%20518%2060%2C%20536%2056%22%2F%3E%20%3Cpath%20d%3D%22M480%2088%20C%20462%2070%2C%20442%2062%2C%20424%2058%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%237cc47e%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%20%3Cpath%20d%3D%22M468%2018%20l%20-8%20-7%20M468%2018%20l%202%20-10%20M468%2018%20l%2010%20-5%22%2F%3E%20%3Cpath%20d%3D%22M434%2030%20l%20-9%20-4%20M434%2030%20l%201%20-10%20M520%2028%20l%208%20-7%20M520%2028%20l%20-2%20-10%20M536%2056%20l%209%20-2%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M452%2090%20Q%20480%2076%20508%2090%20Q%20498%20160%20480%20218%20Q%20462%20160%20452%2090%20Z%22%20fill%3D%22url(%23carrotGrad)%22%2F%3E%20%3Cg%20stroke%3D%22%23e2620c%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.55%22%20fill%3D%22none%22%3E%20%3Cpath%20d%3D%22M458%20112%20q%2012%205%2022%200%22%2F%3E%3Cpath%20d%3D%22M461%20136%20q%2010%204%2019%200%22%2F%3E%3Cpath%20d%3D%22M465%20160%20q%208%203%2015%200%22%2F%3E%3Cpath%20d%3D%22M470%20182%20q%206%202%2011%200%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.5%22%20opacity%3D%220.55%22%20fill%3D%22none%22%3E%20%3Cpath%20d%3D%22M459%20122%20q%2012%205%2024%200%22%2F%3E%3Cpath%20d%3D%22M463%20148%20q%2010%204%2018%200%22%2F%3E%20%3C%2Fg%3E%20%3C!--%20%E8%83%A1%E8%90%9D%E5%8D%9C%203%EF%BC%88%E5%B0%8F%EF%BC%89%20--%3E%20%3Cg%20class%3D%22sway%22%20style%3D%22transform-origin%3A660px%2092px%22%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%234fa25a%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%3E%20%3Cpath%20d%3D%22M660%2092%20C%20652%2070%2C%20638%2056%2C%20624%2046%22%2F%3E%20%3Cpath%20d%3D%22M660%2092%20C%20660%2066%2C%20656%2050%2C%20650%2034%22%2F%3E%20%3Cpath%20d%3D%22M660%2092%20C%20668%2068%2C%20680%2054%2C%20692%2044%22%2F%3E%20%3Cpath%20d%3D%22M660%2092%20C%20676%2078%2C%20690%2072%2C%20704%2070%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%237cc47e%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%20%3Cpath%20d%3D%22M650%2034%20l%20-7%20-6%20M650%2034%20l%202%20-9%20M650%2034%20l%209%20-4%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D%22M642%2094%20Q%20660%2084%20678%2094%20Q%20671%20142%20660%20182%20Q%20649%20142%20642%2094%20Z%22%20fill%3D%22url(%23carrotGrad)%22%2F%3E%20%3Cg%20stroke%3D%22%23e2620c%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.55%22%20fill%3D%22none%22%3E%20%3Cpath%20d%3D%22M646%20114%20q%208%203%2015%200%22%2F%3E%3Cpath%20d%3D%22M649%20132%20q%207%203%2013%200%22%2F%3E%3Cpath%20d%3D%22M652%20150%20q%205%202%209%200%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22%2360a5fa%22%20opacity%3D%220.85%22%3E%20%3Ccircle%20class%3D%22drop%22%20cx%3D%22360%22%20cy%3D%2230%22%20r%3D%224%22%2F%3E%20%3Ccircle%20class%3D%22drop%20drop2%22%20cx%3D%22385%22%20cy%3D%2224%22%20r%3D%223.5%22%2F%3E%20%3Ccircle%20class%3D%22drop%20drop3%22%20cx%3D%22338%22%20cy%3D%2226%22%20r%3D%223.5%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E" alt="胡萝卜土壤剖面插画：三根胡萝卜在 30 厘米深的疏松土层中生长，左侧有深度标尺" style="display:block;width:100%;height:auto;border-radius:16px;border:none;object-fit:cover;margin:0">
+      </div>
+      <div data-id="row-72" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:12px;flex-wrap:wrap;padding:0;margin:0">
+        <div data-id="card-6t" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 150px">
+          <span data-id="badge-6q" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fffaf0;color:#b45309;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f0dcb6;white-space:nowrap">难度</span>
+          <p data-id="text-6r" data-type="text" style="margin:0;font-size:15px;font-weight:700;line-height:1.45;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">★★☆ 关键在土壤</p>
+          <p data-id="text-6s" data-type="text" style="margin:0;font-size:12.3px;font-weight:400;line-height:1.65;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">土层越疏松，根形越顺直。</p>
+        </div>
+        <div data-id="card-6x" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 150px">
+          <span data-id="badge-6u" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fffaf0;color:#b45309;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f0dcb6;white-space:nowrap">周期</span>
+          <p data-id="text-6v" data-type="text" style="margin:0;font-size:15px;font-weight:700;line-height:1.45;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">70–100 天</p>
+          <p data-id="text-6w" data-type="text" style="margin:0;font-size:12.3px;font-weight:400;line-height:1.65;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">迷你品种 60–80 天即可采收。</p>
+        </div>
+        <div data-id="card-71" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 150px">
+          <span data-id="badge-6y" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fffaf0;color:#b45309;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f0dcb6;white-space:nowrap">光照 / 容器</span>
+          <p data-id="text-6z" data-type="text" style="margin:0;font-size:15px;font-weight:700;line-height:1.45;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">5–6 小时 · 深 ≥ 30 cm</p>
+          <p data-id="text-70" data-type="text" style="margin:0;font-size:12.3px;font-weight:400;line-height:1.65;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">短根品种更适合阳台种植。</p>
+        </div>
+      </div>
+      <h3 data-id="heading-73" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">一、生长条件：先看环境，再动手</h3>
+      <div data-id="row-7g" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:12px;flex-wrap:wrap;padding:0;margin:0">
+        <div data-id="card-76" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-74" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fffaf0;color:#b45309;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f0dcb6;white-space:nowrap">🌡 温度</span>
+          <p data-id="text-75" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">发芽适温 15–25℃，生长适温 18–24℃；肉质根膨大期昼夜温差大，有利于糖分积累。</p>
+        </div>
+        <div data-id="card-79" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-77" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fffaf0;color:#b45309;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f0dcb6;white-space:nowrap">☀️ 光照</span>
+          <p data-id="text-78" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">每天 5–6 小时以上光照；光照不足叶片徒长、根部细小。</p>
+        </div>
+        <div data-id="card-7c" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-7a" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fffaf0;color:#b45309;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f0dcb6;white-space:nowrap">💧 水分</span>
+          <p data-id="text-7b" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">苗期控水促根下扎；膨大期保持湿润均匀，忌忽干忽湿导致裂根。</p>
+        </div>
+        <div data-id="card-7f" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 140px">
+          <span data-id="badge-7d" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fffaf0;color:#b45309;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f0dcb6;white-space:nowrap">🪴 土壤</span>
+          <p data-id="text-7e" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">土层深厚、疏松、排水好、无石块的沙壤土，pH 6.0–6.8；忌用未腐熟粪肥。</p>
+        </div>
+      </div>
+      <h3 data-id="heading-7h" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">二、准备清单：播种前 5 分钟</h3>
+      <div data-id="card-7j" data-type="card" style="display:flex;flex-direction:column;gap:8px;padding:16px 18px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06)">
+        <ul data-id="list-7i" data-type="list" style="margin:0;padding-left:20px;font-size:13.4px;line-height:1.85;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>种子：五寸人参、迷你胡萝卜等短根品种；种子表面有刺毛，可搓去后播种。</li>
+          <li>容器：深度 ≥ 30 cm 的深盆或种植袋，短根品种至少 25 cm。</li>
+          <li>基质：园土 4 份 + 河沙 3 份 + 腐熟堆肥 3 份，过筛去除石块和粗渣。</li>
+          <li>工具：细喷壶、剪刀（间苗用）、遮阳网或湿布（播种保湿）、标签牌。</li>
+          <li>底肥：以腐熟堆肥为主，少施氮肥；可加少量草木灰补钾。</li>
+        </ul>
+      </div>
+      <h3 data-id="heading-7k" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">三、分步操作：照着做就行</h3>
+      <div class="wc-collapsible" data-id="container-7n" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f0dcb6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 01 · 深盆与配土｜约 15 分钟</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-7l" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">选深 ≥ 30 cm 的容器，底层铺 2 cm 陶粒或粗沙利排水；填入过筛后的疏松基质，浇透水沉实。</p>
+        <ul data-id="list-7m" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>基质一定要过筛，石块、硬土块会让胡萝卜分叉。</li>
+          <li>不要用未腐熟的鸡粪 / 牛粪，容易烧根并导致分叉。</li>
+          <li>装土至盆口下 3 cm，留出浇水与覆土空间。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-7q" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f0dcb6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 02 · 浸种与播种｜约 20 分钟</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-7o" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">搓去种子刺毛，温水浸种 6–8 小时；在土面开 1 cm 浅沟，行距 15–20 cm，播种后覆土 0.5–1 cm，用细喷壶喷湿，盖上湿布或遮阳网保湿。</p>
+        <ul data-id="list-7p" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>胡萝卜种子发芽慢，保持表土湿润是关键，约 7–14 天出苗。</li>
+          <li>覆土宁薄勿厚，薄土更利于出苗。</li>
+          <li>出苗后及时揭开覆盖物，让幼苗见光。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-7t" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f0dcb6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 03 · 分次间苗｜2 次，约 15 分钟</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-7r" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">1–2 片真叶时第一次间苗，苗距 3–5 cm；3–4 片真叶时定苗，株距 6–8 cm（迷你品种 5–6 cm），间苗后浇小水弥合土壤缝隙。</p>
+        <ul data-id="list-7s" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>间苗时用剪刀贴土剪断弱苗，避免拔动伤到邻株根系。</li>
+          <li>定苗后株距均匀，胡萝卜才能长成粗细一致的直根。</li>
+          <li>间下来的小苗可食用，带淡淡胡萝卜香。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-7w" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f0dcb6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 04 · 水肥管理｜膨大期</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-7u" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">苗期控水，让根系向下寻找水分；肉质根开始膨大后保持土壤湿润均匀，每 2–3 周追一次高钾肥，少施氮肥。</p>
+        <ul data-id="list-7v" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>膨大期缺水后猛灌，最容易出现裂根。</li>
+          <li>氮肥过多会导致叶片疯长、根部细小或分叉。</li>
+          <li>可叶面喷施 0.1%–0.2% 硼砂溶液 1–2 次，预防裂根与黑心。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-7z" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f0dcb6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 05 · 培土与除草｜生长期间</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-7x" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">胡萝卜根肩露出土面会变绿、口感变差，发现露肩时及时培土覆盖；及时拔除杂草，避免争夺养分。</p>
+        <ul data-id="list-7y" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>培土用细土，不要压伤根肩。</li>
+          <li>除草用手拔，避免深锄伤到地下根系。</li>
+          <li>保持通风透光，减少病虫害发生。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <div class="wc-collapsible" data-id="container-82" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f0dcb6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>STEP 06 · 采收与保存｜约 10 分钟</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <p data-id="text-80" data-type="text" style="margin:0;font-size:13.8px;font-weight:400;line-height:1.8;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">根肩露出土面、直径 2–3 cm（迷你品种 1.5–2 cm）时即可采收；采收前 1 周减少浇水，松土后轻轻拔出，保留 2 cm 叶柄。</p>
+        <ul data-id="list-81" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.8;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>采收太晚容易木质化、口感变柴。</li>
+          <li>采后不要水洗，用湿纸巾包裹冷藏 2–4 周。</li>
+          <li>避免与苹果、香蕉等释放乙烯的水果同放，防止发苦。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <blockquote data-id="quote-83" data-type="quote" style="margin:0;padding:10px 14px;border-left:3px solid #b45309;font-size:13.5px;line-height:1.75;color:#5a4a35;font-style:normal;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;background-color:#fffaf0;border-radius:0 10px 10px 0;white-space:pre-wrap">🥕 农谚说：「土壤松一寸，根菜长一尺。」—— 对胡萝卜来说，配好一盆疏松的土，比多施肥更重要。</blockquote>
+      <h3 data-id="heading-84" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">四、病虫害与异常处理：先判断，再下手</h3>
+      <div data-id="row-8h" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:12px;flex-wrap:wrap;padding:0;margin:0">
+        <div data-id="card-88" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 170px">
+          <span data-id="badge-85" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fffaf0;color:#b45309;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f0dcb6;white-space:nowrap">🌱 生理异常</span>
+          <h3 data-id="heading-86" data-type="heading" style="margin:0;font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-0.01em;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">裂根 / 分叉</h3>
+          <p data-id="text-87" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">裂根多因浇水忽干忽湿或氮肥过多；分叉多因土壤板结、有石块或用了未腐熟粪肥。改良土壤、均匀浇水即可预防。</p>
+        </div>
+        <div data-id="card-8c" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 170px">
+          <span data-id="badge-89" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fffaf0;color:#b45309;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f0dcb6;white-space:nowrap">🖤 缺素</span>
+          <h3 data-id="heading-8a" data-type="heading" style="margin:0;font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-0.01em;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">黑心 / 空心</h3>
+          <p data-id="text-8b" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">多与缺硼、久旱后突然大量浇水有关。膨大期保持水分均匀，叶面补硼 1–2 次，避免土壤长期过干。</p>
+        </div>
+        <div data-id="card-8g" data-type="card" style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #dbe7d2;box-shadow:0 4px 14px rgba(20,83,45,.06);flex:1 1 170px">
+          <span data-id="badge-8d" data-type="badge" style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fffaf0;color:#b45309;font-size:11.5px;font-weight:700;letter-spacing:.02em;align-self:flex-start;border:1px solid #f0dcb6;white-space:nowrap">🐛 虫害</span>
+          <h3 data-id="heading-8e" data-type="heading" style="margin:0;font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-0.01em;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">胡萝卜蝇 / 蚜虫</h3>
+          <p data-id="text-8f" data-type="text" style="margin:0;font-size:13px;font-weight:400;line-height:1.75;color:#42584a;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">胡萝卜蝇幼虫在根表蛀出虫道，可用防虫网隔离、轮作或及时清除病株；蚜虫用黄板诱杀或肥皂水喷施。</p>
+        </div>
+      </div>
+      <div class="wc-collapsible wc-collapsed" data-id="container-8j" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f0dcb6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>⚠️ 新手最容易踩的 3 个坑（点击展开）</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <ul data-id="list-8i" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.85;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>坑 1：用浅盆种胡萝卜 → 根长不开、弯曲变形。容器至少 25–30 cm 深。</li>
+          <li>坑 2：种子撒太密又不间苗 → 根细如筷子。按 6–8 cm 定苗。</li>
+          <li>坑 3：膨大期忽干忽湿 → 裂根高发。保持土壤湿润均匀。</li>
+        </ul>
+      
+        </div></div>
+      </div>
+      <h3 data-id="heading-8k" data-type="heading" style="margin:8px 0 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-0.01em;color:#92400e;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">五、自测与种植记录</h3>
+      <div class="wc-collapsible wc-collapsed" data-id="container-8n" data-type="container" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 12px 14px;margin:0;background-color:#ffffff;border-radius:14px;border:1px solid #f0dcb6;box-shadow:0 3px 12px rgba(20,83,45,.05)">
+        <button type="button" class="wc-collapse-head" data-collapse-toggle><span>🧠 自测：3 道题（先想一想，再展开对答案）</span><span class="wc-collapse-chev">▾</span></button>
+        <div class="wc-collapse-body"><div class="wc-collapse-inner" style="display:flex;flex-direction:column;gap:10px">
+        <ul data-id="list-8l" data-type="list" style="margin:0;padding-left:20px;font-size:13.2px;line-height:1.85;color:#42584a;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+          <li>Q1　胡萝卜裂根最常见的原因是什么？</li>
+          <li>A1　浇水忽干忽湿，或氮肥过多、土壤板结。</li>
+          <li>Q2　胡萝卜播种覆土多厚？为什么？</li>
+          <li>A2　0.5–1 cm；覆土过厚出苗困难，发芽慢且不齐。</li>
+          <li>Q3　为什么不能用未腐熟的粪肥？</li>
+          <li>A3　发酵发热会烧根，且容易导致肉质根分叉、畸形。</li>
+        </ul>
+        <p data-id="text-8m" data-type="text" style="margin:0;font-size:12.5px;font-weight:400;line-height:1.7;color:#6b7f70;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">把答案写在下面的记录里，对照一下你答对了几题。</p>
+      
+        </div></div>
+      </div>
+      <p data-id="text-8o" data-type="text" style="margin:2px 0 0;font-size:13px;font-weight:700;line-height:1.8;color:#5a4a35;text-align:left;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;white-space:pre-wrap">我的种植记录（在导出的成品页面中可直接填写）</p>
+      <div data-id="row-8r" data-type="row" style="display:flex;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:10px;flex-wrap:wrap;padding:0;margin:0">
+        <input data-id="input-8p" data-type="input" type="text" placeholder="📅 播种日期：例 9 月 1 日浸种，9 月 2 日播种…" style="width:auto;padding:11px 14px;border-radius:10px;border:1px solid #f0dcb6;background-color:#ffffff;color:#1f3d2b;font-size:13px;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;flex:1 1 220px;min-width:0">
+        <input data-id="input-8q" data-type="input" type="text" placeholder="📝 观察记录：例 10 月 5 日定苗，株距 7 cm…" style="width:auto;padding:11px 14px;border-radius:10px;border:1px solid #f0dcb6;background-color:#ffffff;color:#1f3d2b;font-size:13px;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;flex:1 1 220px;min-width:0">
+      </div>
+      <hr data-id="divider-8s" data-type="divider" style="border:none;border-top:1px dashed #f0dcb6;margin:4px 0 0;width:100%">
+      <div data-id="row-8w" data-type="row" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;padding:0;margin:0">
+        <a data-id="button-8t" data-type="button" href="https://zh.wikipedia.org/wiki/胡萝卜" style="display:inline-block;padding:10px 18px;background-color:#b45309;color:#ffffff;border-radius:10px;font-size:13px;font-weight:700;text-align:center;text-decoration:none;border:1px solid transparent;box-shadow:0 6px 16px rgba(20,83,45,.18);cursor:pointer;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif;margin:0">延伸阅读：胡萝卜 · 维基百科</a>
+      </div>
+    </div>
+  </main>
+  <script>
+(function () {
+  var root = document.querySelector('.wc-page') || document.body;
+  var KEY = 'webcraft-book-' + (document.title || 'page').replace(/[^\w\u4e00-\u9fa5]/g, '_');
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
+  var chapters = Array.prototype.slice.call(root.querySelectorAll('[data-chapter-id]'));
+  var nav = document.createElement('div'); nav.className = 'wc-chapter-nav';
+  function pinned(ch) {
+    var v = saved.pins && saved.pins[ch.dataset.chapterId];
+    return v == null ? ch.dataset.pinned === '1' : !!v;
+  }
+  function ordered() {
+    var order = saved.order || [];
+    return chapters.slice().sort(function (a, b) {
+      var pa = pinned(a) ? 1 : 0, pb = pinned(b) ? 1 : 0;
+      if (pa !== pb) return pb - pa;
+      var ia = order.indexOf(a.dataset.chapterId), ib = order.indexOf(b.dataset.chapterId);
+      if (ia < 0) ia = chapters.indexOf(a);
+      if (ib < 0) ib = chapters.indexOf(b);
+      return ia - ib;
+    });
+  }
+  var activeId = saved.active && chapters.some(function (c) { return c.dataset.chapterId === saved.active; }) ? saved.active : (chapters.length ? chapters[0].dataset.chapterId : null);
+  function renderNav() {
+    nav.innerHTML = '';
+    ordered().forEach(function (ch) {
+      var id = ch.dataset.chapterId;
+      var item = document.createElement('div');
+      item.className = 'wc-nav-item' + (id === activeId ? ' active' : '') + (pinned(ch) ? ' pinned' : '');
+      item.dataset.navId = id;
+      item.draggable = true;
+      var label = document.createElement('span'); label.className = 'wc-nav-label'; label.textContent = ch.dataset.title || '栏目';
+      var isPinned = pinned(ch);
+      var pin = document.createElement('button'); pin.type = 'button'; pin.className = 'wc-nav-pin' + (isPinned ? ' pinned' : ''); pin.dataset.pin = id;
+      pin.textContent = isPinned ? '★' : '☆'; pin.title = isPinned ? '取消置顶' : '置顶栏目'; pin.setAttribute('aria-pressed', isPinned ? 'true' : 'false');
+      item.appendChild(label); item.appendChild(pin); nav.appendChild(item);
+    });
+  }
+  function activate(id, scroll) {
+    if (!id) return;
+    activeId = id; saved.active = id; save();
+    chapters.forEach(function (ch) { ch.classList.toggle("wc-inactive", ch.dataset.chapterId !== id); });
+    renderNav();
+    if (scroll) { var el = root.querySelector('[data-chapter-id="' + id + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+  if (chapters.length) {
+    root.insertBefore(nav, root.firstChild);
+    renderNav();
+    activate(activeId, false);
+  }
+  nav.addEventListener('click', function (e) {
+    var pin = e.target.closest('[data-pin]');
+    if (pin) {
+      var ch = chapters.filter(function (c) { return c.dataset.chapterId === pin.dataset.pin; })[0];
+      if (!ch) return;
+      saved.pins = saved.pins || {};
+      saved.pins[pin.dataset.pin] = !pinned(ch);
+      save(); renderNav(); return;
+    }
+    var item = e.target.closest('[data-nav-id]');
+    if (item) activate(item.dataset.navId, true);
+  });
+  var dragged = null;
+  nav.addEventListener('dragstart', function (e) {
+    var item = e.target.closest('[data-nav-id]'); if (!item) return;
+    dragged = item.dataset.navId; e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', dragged); } catch (err) {}
+  });
+  nav.addEventListener('dragover', function (e) {
+    if (!dragged || !e.target.closest('[data-nav-id]')) return;
+    e.preventDefault();
+  });
+  nav.addEventListener('drop', function (e) {
+    var item = e.target.closest('[data-nav-id]'); if (!item || !dragged) return;
+    e.preventDefault();
+    var ids = ordered().map(function (c) { return c.dataset.chapterId; });
+    var from = ids.indexOf(dragged), to = ids.indexOf(item.dataset.navId);
+    if (from >= 0 && to >= 0 && from !== to) {
+      ids.splice(from, 1); ids.splice(to, 0, dragged);
+      saved.order = ids; save(); renderNav();
+    }
+    dragged = null;
+  });
+  nav.addEventListener('dragend', function () { dragged = null; });
+  function clearMarks() {
+    Array.prototype.slice.call(root.querySelectorAll('mark.wc-hit')).forEach(function (m) {
+      var p = m.parentNode; if (!p) return;
+      p.replaceChild(document.createTextNode(m.textContent), m); p.normalize();
+    });
+  }
+  function highlight(scope, q) {
+    var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue || n.nodeValue.toLowerCase().indexOf(q) < 0) return NodeFilter.FILTER_REJECT;
+        var p = n.parentElement;
+        if (p && p.closest('.wc-chapter-nav, .wc-search-bar, .wc-collapse-head')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    var count = 0;
+    nodes.forEach(function (node) {
+      var text = node.nodeValue, frag = document.createDocumentFragment(), pos = 0, i;
+      while ((i = text.toLowerCase().indexOf(q, pos)) !== -1) {
+        if (i > pos) frag.appendChild(document.createTextNode(text.slice(pos, i)));
+        var m = document.createElement('mark'); m.className = 'wc-hit';
+        m.textContent = text.slice(i, i + q.length); frag.appendChild(m);
+        pos = i + q.length; count++;
+      }
+      if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    return count;
+  }
+  function setCount(text) {
+    Array.prototype.slice.call(root.querySelectorAll(".wc-search-count")).forEach(function (c) { c.textContent = text; });
+  }
+  function syncClear(input) {
+    var f = input && input.closest ? input.closest(".wc-search-field") : null;
+    if (f) f.classList.toggle("has-value", !!input.value);
+  }
+  function resetSearch() {
+    clearMarks();
+    Array.prototype.slice.call(root.querySelectorAll(".wc-search-input")).forEach(function (inp) { inp.value = ""; syncClear(inp); });
+    setCount("");
+  }
+  function doSearch(value) {
+    var raw = String(value == null ? "" : value).trim();
+    clearMarks();
+    if (!raw) { setCount(""); return; }
+    var q = raw.toLowerCase();
+    var scopes = chapters.length ? chapters : [root], target = null;
+    scopes.forEach(function (s) {
+      if (!target && s.textContent.toLowerCase().indexOf(q) !== -1) target = s;
+    });
+    if (!target) { setCount("0 处"); return; }
+    if (target.dataset.chapterId && target.dataset.chapterId !== activeId) activate(target.dataset.chapterId, false);
+    var n = highlight(target, q);
+    setCount(n + " 处");
+    var firstHit = target.querySelector("mark.wc-hit") || target;
+    firstHit.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  root.addEventListener('mousedown', function (e) {
+    if (e.target.closest && e.target.closest('.wc-search-clear')) e.preventDefault();
+  });
+  root.addEventListener('input', function (e) {
+    var input = e.target.closest ? e.target.closest('.wc-search-input') : null;
+    if (!input) return;
+    syncClear(input);
+    if (!input.value.trim()) { clearMarks(); setCount(""); }
+  });
+  root.addEventListener('search', function (e) {
+    var input = e.target.closest ? e.target.closest('.wc-search-input') : null;
+    if (!input) return;
+    syncClear(input);
+    if (!input.value.trim()) { clearMarks(); setCount(""); }
+  });
+  root.addEventListener('click', function (e) {
+    var clr = e.target.closest('.wc-search-clear');
+    if (clr) {
+      var fld = clr.closest('.wc-search-field');
+      var inp = fld && fld.querySelector('.wc-search-input');
+      if (inp) { inp.value = ''; syncClear(inp); try { inp.focus({ preventScroll: true }); } catch (err) { inp.focus(); } }
+      resetSearch(); return;
+    }
+    var go = e.target.closest('.wc-search-go');
+    if (go) {
+      var bar = go.closest('.wc-search-bar');
+      var input = bar && bar.querySelector('.wc-search-input');
+      doSearch(input ? input.value : ''); return;
+    }
+    var head = e.target.closest('[data-collapse-toggle]');
+    if (head) {
+      var host = head.closest('[data-id]');
+      if (!host) return;
+      var next = !host.classList.contains('wc-collapsed');
+      host.classList.toggle('wc-collapsed', next);
+      saved.collapsed = saved.collapsed || {};
+      saved.collapsed[host.dataset.id] = next;
+      save();
+    }
+  });
+  root.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+    var input = e.target.closest ? e.target.closest('.wc-search-input') : null;
+    if (input) { e.preventDefault(); doSearch(input.value); }
+  });
+  if (saved.collapsed) {
+    Object.keys(saved.collapsed).forEach(function (id) {
+      var host = root.querySelector('[data-id="' + id + '"]');
+      if (host) host.classList.toggle("wc-collapsed", !!saved.collapsed[id]);
+    });
+  }
+})();
+  </script>
+</body>
+</html>
