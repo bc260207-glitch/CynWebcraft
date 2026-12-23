@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1429,31 +1429,56 @@
   }
   .wc-nav-item:hover { background: #f1f5f9; }
   .wc-nav-item.active { background: #111827; color: #ffffff; border-color: #111827; }
-  .wc-nav-item.pinned .wc-nav-label::before { content: '★ '; color: #d3a400; }
-  .wc-nav-item.active.pinned .wc-nav-label::before { color: #ffe27a; }
   .wc-nav-item.drag-over { border-color: #111827; }
   .wc-nav-pin {
     border: none; background: transparent; color: inherit;
-    opacity: .55; cursor: pointer; padding: 0 2px;
-    font-size: 12px; line-height: 1;
+    opacity: .5; cursor: pointer; padding: 2px 3px;
+    font-size: 14px; line-height: 1;
+    border-radius: 6px;
+    transition: color .18s ease, opacity .18s ease, transform .12s ease;
   }
   .wc-nav-pin:hover { opacity: 1; }
+  .wc-nav-pin:active { transform: scale(.85); }
+  .wc-nav-pin.pinned { color: #f5b301; opacity: 1; }
+  .wc-nav-item.active .wc-nav-pin.pinned { color: #ffd84d; }
   .wc-chapter-page.wc-inactive { display: none !important; }
   .wc-search-bar { display: flex; align-items: center; gap: 8px; }
+  .wc-search-field {
+    position: relative; display: flex; align-items: center;
+    flex: 1 1 auto; min-width: 0;
+  }
   .wc-search-input {
-    min-width: 0; flex: 1; padding: 9px 12px;
+    width: 100%; min-width: 0; box-sizing: border-box;
+    padding: 9px 40px 9px 12px;
     border: 1px solid #dbe1ec; border-radius: 8px;
     font-family: inherit; font-size: 14px; outline: none;
     background: #fff; color: #0f172a;
+    transition: border-color .18s ease, box-shadow .18s ease;
   }
-  .wc-search-input:focus { border-color: #111827; }
+  .wc-search-input:focus { border-color: #111827; box-shadow: 0 0 0 3px rgba(17, 24, 39, .08); }
+  .wc-search-input::-webkit-search-cancel-button,
+  .wc-search-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+  .wc-search-input::-ms-clear { display: none; }
+  .wc-search-clear {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+    border: none; border-radius: 50%; background: transparent; color: #475569;
+    cursor: pointer; padding: 0;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .15s ease, background .15s ease, color .15s ease;
+  }
+  .wc-search-field.has-value .wc-search-clear { opacity: 1; visibility: visible; pointer-events: auto; }
+  .wc-search-clear:hover { background: #e8edf5; color: #0f172a; }
+  .wc-search-clear:active { background: #e2e8f0; }
+  .wc-search-clear svg { display: block; }
   .wc-search-go {
     padding: 9px 16px; border: 1px solid #111827; border-radius: 8px;
     background: #111827; color: #fff; font-family: inherit;
     font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    flex: 0 0 auto;
   }
   .wc-search-go:hover { background: #000; }
-  .wc-search-count { font-size: 12px; color: #64748b; min-width: 42px; }
+  .wc-search-count { font-size: 12px; color: #64748b; min-width: 42px; flex: 0 0 auto; }
   .wc-hit { background: #ffe600; color: #111111; padding: 0 2px; border-radius: 2px; }
   .wc-collapse-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -1817,6 +1842,7 @@
     navTop: ['顶栏', 'Top bar', 'Bar atas'],
     searchPlaceholder: ['搜索提示', 'Placeholder', 'Pemegang tempat'],
     searchButton: ['按钮文字', 'Button', 'Butang'],
+    searchClear: ['清空', 'Clear', 'Kosongkan'],
     collapseOn: ['可折叠', 'Collapsible', 'Boleh lipat'],
     collapseOff: ['初始收起', 'Start collapsed', 'Mulai lipat'],
     collapseLabel: ['折叠标题', 'Toggle label', 'Label lipat'],
@@ -1992,7 +2018,8 @@
   const SETTINGS_KEY = 'webcraft-settings-v1';
 
   const settings = {
-    theme: 'dark',
+    theme: 'light',
+    themeDefault: 'light',
     langs: ['zh'],
     colorsVersion: 2,
     colors: {
@@ -2200,11 +2227,16 @@
   }
 
   function loadSettings() {
+    let migrated = false;
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
       if (!raw) return;
       const data = JSON.parse(raw);
-      if (data.theme === 'dark' || data.theme === 'light') settings.theme = data.theme;
+      if (data.theme === 'dark' || data.theme === 'light') {
+        // 默认主题改为白天：旧设置无 themeDefault 标记时迁移一次为白天，之后仍按用户选择保存
+        if (data.themeDefault === 'light') settings.theme = data.theme;
+        else { settings.theme = 'light'; migrated = true; }
+      }
       if (Array.isArray(data.langs)) {
         const valid = data.langs.filter(l => LANG_META[l]);
         if (valid.length) settings.langs = valid.slice(0, 2);
@@ -2221,6 +2253,7 @@
         });
       }
     } catch (e) {}
+    if (migrated) saveSettings();
   }
 
   /* ---------- 设置弹窗 ---------- */
@@ -3617,12 +3650,25 @@
         break;
       case 'search': {
         el.classList.add('wc-search-bar');
+        const field = document.createElement('div');
+        field.className = 'wc-search-field';
         const input = document.createElement('input');
         input.type = 'search';
         input.className = 'wc-search-input';
         input.placeholder = node.props.placeholder || '搜索页面内容…';
         input.readOnly = !state.preview;
         input.dataset.searchInput = '1';
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('enterkeyhint', 'search');
+        const clear = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'wc-search-clear';
+        clear.dataset.searchClear = '1';
+        clear.title = tBoth('searchClear');
+        clear.setAttribute('aria-label', tBoth('searchClear'));
+        clear.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        field.appendChild(input);
+        field.appendChild(clear);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'wc-search-go';
@@ -3631,7 +3677,7 @@
         const count = document.createElement('span');
         count.className = 'wc-search-count';
         count.dataset.searchCount = '1';
-        el.appendChild(input);
+        el.appendChild(field);
         el.appendChild(btn);
         el.appendChild(count);
         break;
@@ -3709,12 +3755,15 @@
       item.setAttribute('role', 'button');
       const label = el('span', 'wc-nav-label', ch.props.title || '新栏目');
       item.appendChild(label);
+      const isPinned = !!(ch.props && ch.props.pinned);
       const pin = document.createElement('button');
       pin.type = 'button';
-      pin.className = 'wc-nav-pin';
+      pin.className = 'wc-nav-pin' + (isPinned ? ' pinned' : '');
       pin.dataset.navPin = ch.id;
-      pin.title = tBoth(ch.props && ch.props.pinned ? 'unpinTitle' : 'pinTitle');
-      pin.textContent = ch.props && ch.props.pinned ? '★' : '☆';
+      pin.title = tBoth(isPinned ? 'unpinTitle' : 'pinTitle');
+      pin.setAttribute('aria-label', pin.title);
+      pin.setAttribute('aria-pressed', isPinned ? 'true' : 'false');
+      pin.textContent = isPinned ? '★' : '☆';
       item.appendChild(pin);
       nav.appendChild(item);
     });
@@ -3800,11 +3849,20 @@
     return count;
   }
 
-  function runSearch(query) {
+  function syncSearchClear(input) {
+    const field = input && input.closest('.wc-search-field');
+    if (field) field.classList.toggle('has-value', !!input.value);
+  }
+
+  function runSearch(query, opts) {
+    opts = opts || {};
     query = String(query == null ? '' : query).trim();
+    const activeEl = document.activeElement;
+    const hadFocus = !!(activeEl && activeEl.matches && activeEl.matches('[data-search-input]'));
     clearSearchMarks(pageEl);
     if (!query) {
-      toast(tBoth('toastSearchEmpty'));
+      $$('[data-search-count]', pageEl).forEach(x => x.textContent = '');
+      if (!opts.silent) toast(tBoth('toastSearchEmpty'));
       return 0;
     }
     const lower = query.toLowerCase();
@@ -3824,11 +3882,22 @@
       state.book.activeId = id;
       renderPage();
       target = pageEl.querySelector('[data-chapter-id="' + id + '"]') || target;
+      // 切换栏目会重建画布：恢复搜索词与焦点，便于继续按回车定位
+      const freshInput = $('[data-search-input]', pageEl);
+      if (freshInput) {
+        freshInput.value = query;
+        syncSearchClear(freshInput);
+        if (hadFocus) {
+          try { freshInput.focus({ preventScroll: true }); } catch (e) { freshInput.focus(); }
+          try { freshInput.setSelectionRange(query.length, query.length); } catch (e) {}
+        }
+      }
     }
     const count = highlightMatches(target, query);
     $$('[data-search-count]', pageEl).forEach(x => x.textContent = String(count));
     if (state.preview) toast(t('toastMatches').replace('{n}', count));
-    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const firstHit = target.querySelector('mark.wc-hit');
+    (firstHit || target).scrollIntoView({ behavior: 'smooth', block: 'center' });
     return count;
   }
 
@@ -3930,11 +3999,17 @@
       case 'search': {
         const input = $('[data-search-input]', el);
         const btn = $('[data-search-go]', el);
+        const clear = $('[data-search-clear]', el);
         if (input) {
           input.placeholder = node.props.placeholder || '搜索页面内容…';
           input.readOnly = !state.preview;
+          syncSearchClear(input);
         }
         if (btn) btn.textContent = node.props.buttonText || '搜索';
+        if (clear) {
+          clear.title = tBoth('searchClear');
+          clear.setAttribute('aria-label', clear.title);
+        }
         break;
       }
       case 'chapter':
@@ -5410,7 +5485,10 @@
       case 'search':
         classes += ' wc-search-bar';
         content = '\n' +
-          pad + '  <input type="search" class="wc-search-input" placeholder="' + escapeHTML(props.placeholder || '搜索页面内容…') + '">\n' +
+          pad + '  <div class="wc-search-field">\n' +
+          pad + '    <input type="search" class="wc-search-input" placeholder="' + escapeHTML(props.placeholder || '搜索页面内容…') + '" autocomplete="off" enterkeyhint="search">\n' +
+          pad + '    <button type="button" class="wc-search-clear" aria-label="清空搜索" title="清空搜索"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>\n' +
+          pad + '  </div>\n' +
           pad + '  <button type="button" class="wc-search-go">' + escapeHTML(props.buttonText || '搜索') + '</button>\n' +
           pad + '  <span class="wc-search-count"></span>\n' + pad;
         break;
@@ -5466,17 +5544,26 @@
       '    .wc-nav-item { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 10px; border:1px solid transparent; border-radius:8px; color:#475569; font-size:13.5px; font-weight:500; cursor:pointer; user-select:none; transition:background .18s,color .18s,border-color .18s; }',
       '    .wc-nav-item:hover { background:#f1f5f9; }',
       '    .wc-nav-item.active { background:#111827; color:#fff; border-color:#111827; }',
-      '    .wc-nav-item.pinned .wc-nav-label::before { content:"★ "; color:#d3a400; }',
-      '    .wc-nav-item.active.pinned .wc-nav-label::before { color:#ffe27a; }',
-      '    .wc-nav-pin { border:none; background:transparent; color:inherit; opacity:.55; cursor:pointer; padding:0 2px; font-size:12px; line-height:1; }',
+      '    .wc-nav-pin { border:none; background:transparent; color:inherit; opacity:.5; cursor:pointer; padding:2px 3px; font-size:14px; line-height:1; border-radius:6px; transition:color .18s, opacity .18s, transform .12s; }',
       '    .wc-nav-pin:hover { opacity:1; }',
+      '    .wc-nav-pin:active { transform:scale(.85); }',
+      '    .wc-nav-pin.pinned { color:#f5b301; opacity:1; }',
+      '    .wc-nav-item.active .wc-nav-pin.pinned { color:#ffd84d; }',
       '    .wc-chapter-page.wc-inactive { display:none !important; }',
       '    .wc-search-bar { display:flex; align-items:center; gap:8px; }',
-      '    .wc-search-input { min-width:0; flex:1; padding:9px 12px; border:1px solid #dbe1ec; border-radius:8px; font-family:inherit; font-size:14px; outline:none; background:#fff; color:#0f172a; }',
-      '    .wc-search-input:focus { border-color:#111827; }',
-      '    .wc-search-go { padding:9px 16px; border:1px solid #111827; border-radius:8px; background:#111827; color:#fff; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }',
+      '    .wc-search-field { position:relative; display:flex; align-items:center; flex:1 1 auto; min-width:0; }',
+      '    .wc-search-input { width:100%; min-width:0; box-sizing:border-box; padding:9px 40px 9px 12px; border:1px solid #dbe1ec; border-radius:8px; font-family:inherit; font-size:14px; outline:none; background:#fff; color:#0f172a; transition:border-color .18s, box-shadow .18s; }',
+      '    .wc-search-input:focus { border-color:#111827; box-shadow:0 0 0 3px rgba(17,24,39,.08); }',
+      '    .wc-search-input::-webkit-search-cancel-button, .wc-search-input::-webkit-search-decoration { -webkit-appearance:none; appearance:none; display:none; }',
+      '    .wc-search-input::-ms-clear { display:none; }',
+      '    .wc-search-clear { position:absolute; right:4px; top:50%; transform:translateY(-50%); width:30px; height:30px; display:flex; align-items:center; justify-content:center; border:none; border-radius:50%; background:transparent; color:#475569; cursor:pointer; padding:0; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .15s, background .15s, color .15s; }',
+      '    .wc-search-field.has-value .wc-search-clear { opacity:1; visibility:visible; pointer-events:auto; }',
+      '    .wc-search-clear:hover { background:#e8edf5; color:#0f172a; }',
+      '    .wc-search-clear:active { background:#e2e8f0; }',
+      '    .wc-search-clear svg { display:block; }',
+      '    .wc-search-go { padding:9px 16px; border:1px solid #111827; border-radius:8px; background:#111827; color:#fff; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; flex:0 0 auto; }',
       '    .wc-search-go:hover { background:#000; }',
-      '    .wc-search-count { font-size:12px; color:#64748b; min-width:42px; }',
+      '    .wc-search-count { font-size:12px; color:#64748b; min-width:42px; flex:0 0 auto; }',
       '    .wc-hit { background:#ffe600; color:#111; padding:0 2px; border-radius:2px; }',
       '    .wc-collapse-head { display:flex; align-items:center; justify-content:space-between; width:100%; padding:8px 10px; border:1px solid #e2e8f0; background:#f8fafc; color:#334155; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; text-align:left; }',
       '    .wc-collapse-chev { transition:transform .35s cubic-bezier(.4,0,.2,1); }',
@@ -5523,8 +5610,9 @@
       '      item.dataset.navId = id;',
       '      item.draggable = true;',
       "      var label = document.createElement('span'); label.className = 'wc-nav-label'; label.textContent = ch.dataset.title || '栏目';",
-      "      var pin = document.createElement('button'); pin.type = 'button'; pin.className = 'wc-nav-pin'; pin.dataset.pin = id;",
-      "      pin.textContent = pinned(ch) ? '★' : '☆'; pin.title = pinned(ch) ? '取消置顶' : '置顶栏目';",
+      "      var isPinned = pinned(ch);",
+      "      var pin = document.createElement('button'); pin.type = 'button'; pin.className = 'wc-nav-pin' + (isPinned ? ' pinned' : ''); pin.dataset.pin = id;",
+      "      pin.textContent = isPinned ? '★' : '☆'; pin.title = isPinned ? '取消置顶' : '置顶栏目'; pin.setAttribute('aria-pressed', isPinned ? 'true' : 'false');",
       '      item.appendChild(label); item.appendChild(pin); nav.appendChild(item);',
       '    });',
       '  }',
@@ -5604,21 +5692,57 @@
       '    });',
       '    return count;',
       '  }',
-      '  function doSearch(value) {',
-      "    var q = String(value == null ? '' : value).trim().toLowerCase();",
+      '  function setCount(text) {',
+      '    Array.prototype.slice.call(root.querySelectorAll(".wc-search-count")).forEach(function (c) { c.textContent = text; });',
+      '  }',
+      '  function syncClear(input) {',
+      '    var f = input && input.closest ? input.closest(".wc-search-field") : null;',
+      '    if (f) f.classList.toggle("has-value", !!input.value);',
+      '  }',
+      '  function resetSearch() {',
       '    clearMarks();',
+      '    Array.prototype.slice.call(root.querySelectorAll(".wc-search-input")).forEach(function (inp) { inp.value = ""; syncClear(inp); });',
+      '    setCount("");',
+      '  }',
+      '  function doSearch(value) {',
+      '    var raw = String(value == null ? "" : value).trim();',
+      '    clearMarks();',
+      '    if (!raw) { setCount(""); return; }',
+      '    var q = raw.toLowerCase();',
       '    var scopes = chapters.length ? chapters : [root], target = null;',
       '    scopes.forEach(function (s) {',
       '      if (!target && s.textContent.toLowerCase().indexOf(q) !== -1) target = s;',
       '    });',
-      "    var countEl = root.querySelector('.wc-search-count');",
-      "    if (!q || !target) { if (countEl) countEl.textContent = q ? '0' : ''; return; }",
+      '    if (!target) { setCount("0 处"); return; }',
       '    if (target.dataset.chapterId && target.dataset.chapterId !== activeId) activate(target.dataset.chapterId, false);',
       '    var n = highlight(target, q);',
-      "    if (countEl) countEl.textContent = n + ' 处';",
-      "    target.scrollIntoView({ behavior: 'smooth', block: 'center' });",
+      '    setCount(n + " 处");',
+      '    var firstHit = target.querySelector("mark.wc-hit") || target;',
+      '    firstHit.scrollIntoView({ behavior: "smooth", block: "center" });',
       '  }',
+      "  root.addEventListener('mousedown', function (e) {",
+      "    if (e.target.closest && e.target.closest('.wc-search-clear')) e.preventDefault();",
+      '  });',
+      "  root.addEventListener('input', function (e) {",
+      "    var input = e.target.closest ? e.target.closest('.wc-search-input') : null;",
+      '    if (!input) return;',
+      '    syncClear(input);',
+      '    if (!input.value.trim()) { clearMarks(); setCount(""); }',
+      '  });',
+      "  root.addEventListener('search', function (e) {",
+      "    var input = e.target.closest ? e.target.closest('.wc-search-input') : null;",
+      '    if (!input) return;',
+      '    syncClear(input);',
+      '    if (!input.value.trim()) { clearMarks(); setCount(""); }',
+      '  });',
       "  root.addEventListener('click', function (e) {",
+      "    var clr = e.target.closest('.wc-search-clear');",
+      '    if (clr) {',
+      "      var fld = clr.closest('.wc-search-field');",
+      "      var inp = fld && fld.querySelector('.wc-search-input');",
+      "      if (inp) { inp.value = ''; syncClear(inp); try { inp.focus({ preventScroll: true }); } catch (err) { inp.focus(); } }",
+      '      resetSearch(); return;',
+      '    }',
       "    var go = e.target.closest('.wc-search-go');",
       '    if (go) {',
       "      var bar = go.closest('.wc-search-bar');",
@@ -5637,8 +5761,8 @@
       '    }',
       '  });',
       "  root.addEventListener('keydown', function (e) {",
-      "    if (e.key !== 'Enter') return;",
-      "    var input = e.target.closest('.wc-search-input');",
+      "    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;",
+      "    var input = e.target.closest ? e.target.closest('.wc-search-input') : null;",
       '    if (input) { e.preventDefault(); doSearch(input.value); }',
       '  });',
       '  if (saved.collapsed) {',
@@ -5840,7 +5964,14 @@
         if (!x.isContentEditable) x.setAttribute('draggable', 'true');
       });
     }
-    $$('[data-search-input]', pageEl).forEach(input => { input.readOnly = !on; });
+    $$('[data-search-input]', pageEl).forEach(input => {
+      input.readOnly = !on;
+      if (!on) { input.value = ''; syncSearchClear(input); }
+    });
+    if (!on) {
+      clearSearchMarks(pageEl);
+      $$('[data-search-count]', pageEl).forEach(x => x.textContent = '');
+    }
     applyPageStyle();
     updateOverlay();
     updateHover(null);
@@ -5914,6 +6045,22 @@
 
     // 画布：选中
     pageEl.addEventListener('click', e => {
+      const searchClear = e.target.closest('[data-search-clear]');
+      if (searchClear) {
+        e.preventDefault();
+        e.stopPropagation();
+        const bar = searchClear.closest('[data-type="search"]');
+        const input = bar && $('[data-search-input]', bar);
+        if (input) {
+          input.value = '';
+          syncSearchClear(input);
+          if (state.preview) {
+            try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
+          }
+        }
+        runSearch('', { silent: true });
+        return;
+      }
       const searchGo = e.target.closest('[data-search-go]');
       if (searchGo) {
         e.preventDefault();
@@ -5963,14 +6110,28 @@
       select(target.dataset.id);
     });
 
-    // 搜索框回车
+    // 搜索框回车定位（输入法组合态的 Enter 用于确认候选词，不触发搜索）
     pageEl.addEventListener('keydown', e => {
-      if (e.key !== 'Enter') return;
+      if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
       const input = e.target.closest && e.target.closest('[data-search-input]');
       if (!input) return;
       e.preventDefault();
+      e.stopPropagation();
       runSearch(input.value);
     });
+
+    // 搜索框输入：同步清空按钮；内容被删空时自动清除高亮
+    const onSearchValueChange = e => {
+      const input = e.target.closest && e.target.closest('[data-search-input]');
+      if (!input) return;
+      syncSearchClear(input);
+      if (!input.value.trim()) {
+        clearSearchMarks(pageEl);
+        $$('[data-search-count]', pageEl).forEach(x => x.textContent = '');
+      }
+    };
+    pageEl.addEventListener('input', onSearchValueChange);
+    pageEl.addEventListener('search', onSearchValueChange);
 
     // 栏目拖拽排序（编辑器内，与导出页面逻辑一致）
     pageEl.addEventListener('dragstart', e => {
@@ -6000,8 +6161,9 @@
       endDrag();
     });
 
-    // 画布：阻止输入框聚焦
+    // 画布：阻止输入框聚焦（清空按钮除外，点击时保持输入框焦点）
     pageEl.addEventListener('mousedown', e => {
+      if (e.target.closest && e.target.closest('[data-search-clear]')) { e.preventDefault(); return; }
       if (state.preview) return;
       const target = e.target.closest('[data-id]');
       if (!target) return;
