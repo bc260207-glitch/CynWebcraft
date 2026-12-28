@@ -1997,6 +1997,7 @@
     collabLoadFail: ['协作服务加载失败，请检查网络后重试。', 'Failed to load collaboration service. Check your network and retry.', 'Gagal memuatkan perkhidmatan kerjasama. Semak rangkaian dan cuba lagi.'],
     collabJoinedToast: ['已加入房间 {code}', 'Joined room {code}', 'Menyertai bilik {code}'],
     collabCreatedToast: ['房间已创建：{code}', 'Room created: {code}', 'Bilik dicipta: {code}'],
+    collabBackupToast: ['主协作服务器暂不可用，已自动切换到备用线路：{code}', 'Primary server unavailable, switched to backup line: {code}', 'Pelayan utama tidak tersedia, beralih ke talian sandaran: {code}'],
     collabLeftToast: ['已退出房间', 'Left the room', 'Keluar dari bilik'],
     collabInvalidCode: ['请输入 6 位有效短码', 'Enter a valid 6-character code', 'Masukkan kod 6 aksara yang sah']
   };
@@ -2684,7 +2685,12 @@
    *  共同编辑（公共 MQTT 短码房间）
    * ============================================================ */
 
-  const MQTT_URL = 'wss://broker.emqx.io:8084/mqtt';
+  // 公共 broker 列表：优先 HiveMQ（支持 retained 快照，新设备首次打开可拿到房主页面），
+  // EMQX 公共 broker 会丢弃 retained 消息，仅作实时协作备用
+  const MQTT_URLS = [
+    'wss://broker.hivemq.com:8884/mqtt',
+    'wss://broker.emqx.io:8084/mqtt'
+  ];
   const ROOM_TOPIC_PREFIX = 'webcraft/room/';
   const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const PEER_COLORS = ['#ff6b6b', '#4dabf7', '#51cf66', '#ffd43b', '#cc5de8', '#ff922b', '#20c997', '#f06595'];
@@ -2709,6 +2715,7 @@
     applyingRemote: false,
     rev: 0,
     lastStateTs: 0,
+    lastStateKey: '',
     pendingCode: ''
   };
 
@@ -2731,15 +2738,32 @@
     return PEER_COLORS[h % PEER_COLORS.length];
   }
 
-  function genRoomCode() {
-    let out = '';
+  // 每个房间固定绑定一个 broker（由短码首字符决定）：同一房间的房主与加入者始终连接同一个
+  // broker，避免各自独立「故障转移」导致同一短码的成员分散在不同 broker 上互不同步。
+  // 首字符为 6/7/8/9 → 备用 EMQX（不保留 retained，仅房主在主线路不可达时切换生成）；
+  // 其余字符 → 主线路 HiveMQ（支持 retained 快照，新设备首次打开即可拿到房主页面）。
+  const ROOM_BACKUP_FIRST_CHARS = '6789';
+  function brokerIndexForCode(code) {
+    const first = String(code || '')[0] || '';
+    return ROOM_BACKUP_FIRST_CHARS.indexOf(first) >= 0 ? 1 : 0;
+  }
+
+  function genRoomCode(brokerIdx) {
+    const backup = brokerIdx === 1;
+    const pool = backup
+      ? ROOM_BACKUP_FIRST_CHARS
+      : ROOM_CHARS.slice(0, ROOM_CHARS.length - ROOM_BACKUP_FIRST_CHARS.length);
+    const n = ROOM_CHARS.length;
+    let rnd;
     if (window.crypto && crypto.getRandomValues) {
       const arr = new Uint32Array(6);
       crypto.getRandomValues(arr);
-      for (let i = 0; i < 6; i++) out += ROOM_CHARS[arr[i] % ROOM_CHARS.length];
+      rnd = i => arr[i];
     } else {
-      for (let i = 0; i < 6; i++) out += ROOM_CHARS[Math.floor(Math.random() * ROOM_CHARS.length)];
+      rnd = () => Math.floor(Math.random() * 0x7fffffff);
     }
+    let out = pool[rnd(0) % pool.length];
+    for (let i = 1; i < 6; i++) out += ROOM_CHARS[rnd(i) % n];
     return out;
   }
 
@@ -2944,6 +2968,11 @@
         }
         break;
       case 'state': {
+        // 同一份状态会同时经实时主题与 retained 快照主题送达：按 (from, rev, ts) 去重，
+        // 避免已应用的实时状态被随后到达的快照回声重复应用（并发编辑时会互相覆盖）
+        const stateKey = String(data.from || '') + ':' + (data.rev || 0) + ':' + (data.ts || 0);
+        if (data.ts && stateKey === collab.lastStateKey) break;
+        if (data.ts) collab.lastStateKey = stateKey;
         // retained 快照不代表发送者在线，不加入在线成员
         if (!data.snap) addPeer(data);
         // 仅对 retained 快照做陈旧判断：若本地已收到更新的实时状态，忽略旧快照；
@@ -3089,79 +3118,141 @@
 
   function connectRoom(code, isHost) {
     const topic = roomTopic(code);
-    let client;
-    try {
-      client = window.mqtt.connect(MQTT_URL, {
-        clientId: 'wc_' + collab.myId + '_' + Math.random().toString(36).slice(2, 6),
-        clean: true,
-        keepalive: 30,
-        reconnectPeriod: 3000,
-        connectTimeout: 9000
-      });
-    } catch (e) {
-      collab.status = 'disconnected';
-      updateCollabUI();
-      return;
-    }
-    collab.client = client;
+    const snapTopic = snapshotTopic(code);
+    // 房间固定使用短码首字符指定的 broker；加入者绝不自行切换 broker，避免与房主分裂
+    const brokerIdx = brokerIndexForCode(code);
+    const brokerUrl = MQTT_URLS[brokerIdx] || MQTT_URLS[0];
+    let attempt = 0;
+    let firstFails = 0;
+    let retryTimer = null;
 
-    client.on('connect', () => {
-      if (collab.client !== client) return;
-      collab.status = 'connected';
-      // 同时订阅实时主题与 retained 快照主题
-      client.subscribe([topic, snapshotTopic(code)], { qos: 0 }, () => {
-        if (collab.client !== client) return;
-        publish({ t: 'hello', from: collab.myId, name: collab.name, color: collab.color });
+    const dropClient = client => {
+      if (!client) return;
+      try { if (client.removeAllListeners) client.removeAllListeners(); } catch (e) {}
+      try { client.end(true); } catch (e) {}
+    };
+
+    const nextDelay = () => {
+      const d = Math.min(1500 * Math.pow(1.6, attempt), 8000);
+      attempt++;
+      return d;
+    };
+
+    const scheduleRetry = delay => {
+      if (!collab.active || collab.code !== code) return;
+      clearTimeout(retryTimer);
+      collab.status = 'reconnecting';
+      updateCollabUI();
+      retryTimer = setTimeout(() => {
+        if (!collab.active || collab.code !== code) return;
+        tryBroker();
+      }, delay);
+    };
+
+    // 加入者不广播本地默认示例，等待房主/快照的 state；多次重试 request 防止丢包
+    const askForState = client => {
+      clearTimeout(collab.joinTimer);
+      let tries = 0;
+      const ask = () => {
+        if (!collab.active || collab.client !== client || collab.synced) return;
+        tries++;
         publish({ t: 'request', from: collab.myId });
-        startHeartbeat();
-        if (isHost) {
-          // 房主以当前正在编辑的页面为准，立即广播并写入 retained 快照
+        if (tries < 4) {
+          collab.joinTimer = setTimeout(ask, tries * 700);
+        } else if (Object.keys(collab.peers).length === 0 || tries >= 8) {
+          // 房间确实无人且无快照（或多人同时进入空房间、长时间无人持有状态）：
+          // 以本地页面初始化房间并写入 retained 快照
           collab.synced = true;
           broadcastState();
         } else {
-          // 加入者不广播本地默认示例，等待房主/快照的 state；多次重试 request 防止丢包
-          clearTimeout(collab.joinTimer);
-          let tries = 0;
-          const askState = () => {
-            if (!collab.active || collab.client !== client || collab.synced) return;
-            tries++;
-            publish({ t: 'request', from: collab.myId });
-            if (tries < 4) {
-              collab.joinTimer = setTimeout(askState, tries * 700);
-            } else if (Object.keys(collab.peers).length === 0) {
-              // 房间确实无人且无快照：以本地页面初始化房间
-              collab.synced = true;
-              broadcastState();
-            }
-          };
-          collab.joinTimer = setTimeout(askState, 500);
+          // 房间有人在线但状态还没到手：继续请求，绝不抢写房间
+          collab.joinTimer = setTimeout(ask, 2500);
         }
-        updateCollabUI();
-      });
-    });
+      };
+      collab.joinTimer = setTimeout(ask, 500);
+    };
 
-    client.on('reconnect', () => {
-      if (collab.client !== client) return;
-      collab.status = 'reconnecting';
-      updateCollabUI();
-    });
-
-    client.on('close', () => {
-      if (collab.client !== client) return;
-      if (collab.active) {
-        collab.status = 'disconnected';
-        updateCollabUI();
+    const tryBroker = () => {
+      if (!collab.active || collab.code !== code) return;
+      let client;
+      try {
+        client = window.mqtt.connect(brokerUrl, {
+          clientId: 'wc_' + collab.myId + '_' + Math.random().toString(36).slice(2, 6),
+          clean: true,
+          keepalive: 30,
+          reconnectPeriod: 0,
+          connectTimeout: 8000
+        });
+      } catch (e) {
+        tryBroker();
+        return;
       }
-    });
+      collab.client = client;
+      let established = false;
+      let downHandled = false;
 
-    client.on('error', () => {});
+      client.on('connect', () => {
+        if (collab.client !== client) return;
+        established = true;
+        downHandled = false;
+        attempt = 0;
+        collab.status = 'connected';
+        updateCollabUI();
+        // 同时订阅实时主题与 retained 快照主题
+        client.subscribe([topic, snapTopic], { qos: 0 }, () => {
+          if (collab.client !== client || !collab.active) return;
+          publish({ t: 'hello', from: collab.myId, name: collab.name, color: collab.color });
+          publish({ t: 'request', from: collab.myId });
+          startHeartbeat();
+          if (isHost) {
+            // 房主以当前正在编辑的页面为准，立即广播并写入 retained 快照
+            collab.synced = true;
+            broadcastState();
+          } else if (!collab.synced) {
+            askForState(client);
+          }
+        });
+      });
 
-    client.on('message', (tpc, payload) => {
-      if (collab.client !== client) return;
-      let data;
-      try { data = JSON.parse(payload.toString()); } catch (e) { return; }
-      onRoomMessage(data);
-    });
+      const handleDown = () => {
+        if (collab.client !== client || downHandled) return;
+        downHandled = true;
+        clearTimeout(retryTimer);
+        if (!collab.active || collab.code !== code) return;
+        if (established) {
+          // 已建立的连接断开：清理旧连接后退避重连，重连后重新订阅并拉取最新状态
+          established = false;
+          collab.client = null;
+          dropClient(client);
+          scheduleRetry(nextDelay());
+        } else {
+          // 首次连接失败：留在同一 broker 上重试（不再自行切换到另一个 broker）。
+          // 房主在主线路连续失败时，改用备用 broker 并生成新短码/新链接，房间整体迁移。
+          collab.client = null;
+          dropClient(client);
+          firstFails++;
+          if (isHost && brokerIdx === 0 && firstFails >= 2) {
+            fallbackHostToBackupRoom(code);
+            return;
+          }
+          collab.status = 'connecting';
+          updateCollabUI();
+          scheduleRetry(isHost ? Math.min(700 * firstFails, 4000) : nextDelay());
+        }
+      };
+
+      client.on('close', handleDown);
+      client.on('error', handleDown);
+
+      client.on('message', (tpc, payload) => {
+        if (collab.client !== client) return;
+        let data;
+        try { data = JSON.parse(payload.toString()); } catch (e) { return; }
+        onRoomMessage(data);
+      });
+    };
+
+    tryBroker();
   }
 
   function startSession(code, isHost) {
@@ -3181,11 +3272,26 @@
     collab.cursors = {};
     collab.rev = 0;
     collab.lastStateTs = 0;
+    collab.lastStateKey = '';
     collab.pendingCode = '';
     collab.status = 'connecting';
     connectRoom(code, isHost);
     updateCollabUI();
     renderRemoteCursors();
+  }
+
+  let hostFallbackTried = false;
+
+  // 房主在主线路（HiveMQ）连续连接失败时：改用备用线路（EMQX）并生成新短码，
+  // 房间整体迁移到新链接，所有加入者都按新短码首字符连到备用 broker，不会分裂
+  function fallbackHostToBackupRoom(fromCode) {
+    if (hostFallbackTried || !collab.active || !collab.isHost || collab.code !== fromCode) return;
+    hostFallbackTried = true;
+    const code = genRoomCode(1);
+    startSession(code, true);
+    setUrlRoom(code, true);
+    renderCollab();
+    toast(tBoth('collabBackupToast').replace(/\{code\}/g, code));
   }
 
   function createRoom() {
@@ -3195,7 +3301,8 @@
     saveNickname(name);
     showCollabError(t('collabLoading'));
     loadMqtt().then(() => {
-      const code = genRoomCode();
+      hostFallbackTried = false;
+      const code = genRoomCode(0);
       startSession(code, true);
       // 创建房间跳转到对应多人链接，便于分享与回退
       setUrlRoom(code, false);
@@ -3251,6 +3358,7 @@
     collab.synced = false;
     collab.rev = 0;
     collab.lastStateTs = 0;
+    collab.lastStateKey = '';
     collab.pendingCode = '';
     setTimeout(() => { if (client) { try { client.end(true); } catch (e) {} } }, 60);
     // 回到单人模式链接，避免刷新/分享时重新进入房间
