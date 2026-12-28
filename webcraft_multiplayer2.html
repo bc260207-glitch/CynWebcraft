@@ -3246,6 +3246,17 @@
     return code ? base + '?room=' + code : base;
   }
 
+  // 单人模式链接（去掉 room 参数，保留其余查询与 hash）
+  function cleanUrl() {
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete('room');
+      return u.toString();
+    } catch (e) {
+      return location.href.split('?')[0];
+    }
+  }
+
   // 以 URL 为单一真相：创建/加入跳转到多人链接，退出回到单人链接
   // 注意：文件内存在同名局部变量 history（撤销栈），必须用 window.history
   function setUrlRoom(code, replace) {
@@ -3793,12 +3804,9 @@
     });
   }
 
-  // 彻底退出多人模式：断开连接、清空同步状态、回到单人模式链接
-  function leaveRoom(silent) {
-    if (!collab.active) {
-      setUrlRoom('', true);
-      return;
-    }
+  // 页内断开房间：清空连接、定时器与同步状态（不刷新页面）
+  function teardownRoom() {
+    if (!collab.active) return false;
     publish({ t: 'leave', from: collab.myId });
     const client = collab.client;
     stopHeartbeat();
@@ -3818,12 +3826,32 @@
     collab.lastStateKey = '';
     collab.pendingCode = '';
     setTimeout(() => { if (client) { try { client.end(true); } catch (e) {} } }, 60);
-    // 回到单人模式链接，避免刷新/分享时重新进入房间
-    setUrlRoom('', true);
     updateCollabUI();
     renderCollab();
     renderRemoteCursors();
+    return true;
+  }
+
+  // 彻底退出多人模式：断开连接、清空同步状态、回到单人模式链接，
+  // 并主动刷新页面（单人模式链接），确保退出后继续编辑不会再改动房间线上内容
+  function leaveRoom(silent) {
+    if (!collab.active) {
+      setUrlRoom('', true);
+      return;
+    }
+    teardownRoom();
+    // 先做链接回退与本地保存：任何环境下退出后都不再广播
+    setUrlRoom('', true);
+    saveState();
     if (!silent) toast(tBoth('collabLeftToast'));
+    // 主动刷新回单人模式链接：彻底释放连接、定时器与页面状态，避免"假退出"
+    try { sessionStorage.setItem('webcraft-left-room', '1'); } catch (e) {}
+    const url = cleanUrl();
+    setTimeout(() => {
+      try { window.location.replace(url); } catch (e) {}
+      // 若环境阻止跳转：清除标记，避免下次正常加载时误弹提示
+      setTimeout(() => { try { sessionStorage.removeItem('webcraft-left-room'); } catch (e) {} }, 1500);
+    }, 120);
   }
 
   function renderRemoteCursors() {
@@ -3974,7 +4002,7 @@
     leaveBtn.type = 'button';
     leaveBtn.className = 'btn ghost danger collab-leave';
     leaveBtn.innerHTML = icon('x', 14) + '<span>' + escapeHTML(tBoth('collabLeave')) + '</span>';
-    leaveBtn.addEventListener('click', leaveRoom);
+    leaveBtn.addEventListener('click', () => leaveRoom());
     collabBody.appendChild(leaveBtn);
   }
 
@@ -4026,7 +4054,7 @@
     try { room = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); } catch (e) {}
     if (/^[A-Z0-9]{6}$/.test(room)) {
       if (!collab.active || collab.code !== room) {
-        if (collab.active) leaveRoom(true);
+        if (collab.active) teardownRoom();
         collab.pendingCode = room;
         joinRoom(room, true, true);
       }
@@ -9726,6 +9754,13 @@
     saveState();
     updateCollabBadge();
     autoJoinFromUrl();
+    // 退出房间后已刷新回单人模式：给出提示
+    try {
+      if (sessionStorage.getItem('webcraft-left-room')) {
+        sessionStorage.removeItem('webcraft-left-room');
+        setTimeout(() => toast(tBoth('collabLeftToast')), 150);
+      }
+    } catch (e) {}
   }
 
   if (document.readyState === 'loading') {
